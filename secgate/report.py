@@ -119,17 +119,25 @@ def _escape(value: str) -> str:
     return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
 
-def github_annotations(ev: Evaluation, limit: int = 50) -> list[str]:
-    """Commandes de workflow GitHub affichant les constats directement sur le code."""
+def github_annotations(ev: Evaluation, per_level: int = 10) -> list[str]:
+    """Commandes de workflow GitHub affichant les constats directement sur le code.
+
+    Seuls les constats rattachés à un fichier sont annotés : sans fichier (paquets
+    d'une image), GitHub rattacherait l'annotation au workflow, ce qui induit en
+    erreur. GitHub n'affiche que 10 annotations par niveau et par étape : on
+    garde les plus graves, le résumé contient la liste complète.
+    """
     lines = []
-    for r in (ev.by_action(Action.BLOCK) + ev.by_action(Action.WARN))[:limit]:
-        f = r.finding
-        level = "error" if r.action is Action.BLOCK else "warning"
-        props = [f"title={_escape(f'{f.tool}: {f.rule_id}').replace(',', '%2C').replace(':', '%3A')}"]
-        if f.file and not f.package:
-            props.insert(0, f"file={f.file}")
+    for action, level in ((Action.BLOCK, "error"), (Action.WARN, "warning")):
+        located = [r for r in ev.by_action(action) if r.finding.file]
+        located.sort(key=lambda r: -r.finding.severity)
+        for r in located[:per_level]:
+            f = r.finding
+            props = [f"file={f.file}"]
             if f.line:
-                props.insert(1, f"line={f.line}")
-        msg = f"[{f.severity.name}] {f.title} ({_location(f)})"
-        lines.append(f"::{level} {','.join(props)}::{_escape(msg)}")
+                props.append(f"line={f.line}")
+            title = _escape(f"{f.tool}: {f.rule_id}").replace(",", "%2C").replace(":", "%3A")
+            props.append(f"title={title}")
+            msg = f"[{f.severity.name}] {f.title} ({_location(f)})"
+            lines.append(f"::{level} {','.join(props)}::{_escape(msg)}")
     return lines

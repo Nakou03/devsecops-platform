@@ -135,7 +135,7 @@ docs/               architecture et maintenance
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
-.venv/bin/pytest --cov=secgate      # 50 tests, couverture ~96 %
+.venv/bin/pytest --cov=secgate      # 52 tests, couverture ~96 %
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
 

@@ -85,3 +85,19 @@ def test_github_annotations(fixtures, capsys):
     main(["evaluate", "-r", f"gitleaks={fixtures / 'gitleaks.json'}", "--github-annotations"])
     out = capsys.readouterr().out
     assert "::error file=app/app.py,line=18,title=gitleaks%3A demo-fake-token::[CRITICAL]" in out
+
+
+def test_annotations_skip_findings_without_file(fixtures, capsys):
+    """Les paquets d'une image n'ont pas de fichier : pas d'annotation mal placée."""
+    main(["evaluate", "-r", str(fixtures / "trivy-image.json"), "--github-annotations"])
+    lines = [line for line in capsys.readouterr().out.splitlines() if line.startswith("::")]
+    assert lines == []
+
+
+def test_annotations_are_capped_per_level(fixtures, capsys):
+    main(["evaluate", *reports(fixtures), "--github-annotations"])
+    lines = capsys.readouterr().out.splitlines()
+    errors = [line for line in lines if line.startswith("::error ")]
+    warnings = [line for line in lines if line.startswith("::warning ")]
+    assert 0 < len(errors) <= 10 and 0 < len(warnings) <= 10
+    assert all("file=" in line for line in errors + warnings)
