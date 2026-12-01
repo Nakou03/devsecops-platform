@@ -101,8 +101,8 @@ jobs:
         if: matrix.scanner != 'image' || inputs.scan-image
         env:
           SCANNER: ${{ matrix.scanner }}
-          DOCKERFILE: ${{ inputs.dockerfile }}
-          DOCKER_CONTEXT: ${{ inputs.docker-context }}
+          IMAGE_DOCKERFILE: ${{ inputs.dockerfile }}
+          IMAGE_CONTEXT: ${{ inputs.docker-context }}
         run: platform/scripts/scan.sh "$SCANNER" src reports
 
       - name: Conserver les rapports

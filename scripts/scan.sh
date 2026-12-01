@@ -12,8 +12,8 @@
 #   all       tout ce qui précède, dans l'ordre
 #
 # Variables d'environnement (toutes optionnelles) :
-#   DOCKERFILE         Dockerfile relatif à la source       (défaut : Dockerfile)
-#   DOCKER_CONTEXT     contexte de build relatif à la source (défaut : .)
+#   IMAGE_DOCKERFILE   Dockerfile relatif à la source       (défaut : Dockerfile)
+#   IMAGE_CONTEXT      contexte de build relatif à la source (défaut : .)
 #   SCAN_IMAGE         false pour sauter l'analyse d'image   (défaut : true si un Dockerfile existe)
 #   GITLEAKS_LOG_OPTS  plage de commits, ex. "abc123..def456" (défaut : tout l'historique)
 #   SECGATE_ARGS       arguments supplémentaires pour secgate evaluate
@@ -86,7 +86,7 @@ run_secrets() {
 }
 
 run_image() {
-  local dockerfile="${DOCKERFILE:-Dockerfile}" context="${DOCKER_CONTEXT:-.}"
+  local dockerfile="${IMAGE_DOCKERFILE:-Dockerfile}" context="${IMAGE_CONTEXT:-.}"
   if [[ "${SCAN_IMAGE:-auto}" == false || ! -f "$SRC/$dockerfile" ]]; then
     log "Image : ignorée (pas de $dockerfile ou SCAN_IMAGE=false)"
     rm -f "$OUT/trivy-image.json" "$OUT/trivy-image.sarif"
