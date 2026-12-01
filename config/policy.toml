@@ -35,6 +35,13 @@ categories = ["sast"]
 min_confidence = "HIGH"
 
 [[rules]]
+id = "block-iac-high"
+description = "Configuration exposant directement l'infrastructure (accès public, conteneur privilégié...)."
+action = "block"
+min_severity = "HIGH"
+categories = ["iac"]
+
+[[rules]]
 id = "warn-high"
 description = "Toute sévérité élevée ou critique non bloquante est signalée."
 action = "warn"

@@ -1,7 +1,7 @@
 # Workflow réutilisable de la plateforme DevSecOps.
 #
 # Un dépôt l'appelle en une dizaine de lignes (voir docs/integration.md). Il lance
-# en parallèle SAST, SCA, secrets et analyse d'image, puis une porte de décision
+# en parallèle SAST, SCA, secrets, IaC et analyse d'image, puis une porte de décision
 # unique (secgate) applique la politique et bloque ou non le pipeline.
 #
 # Principes de sécurité appliqués :
@@ -58,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scanner: [sast, sca, secrets, image]
+        scanner: [sast, sca, secrets, iac, image]
     steps:
       - name: Checkout du dépôt analysé
         if: matrix.scanner != 'image' || inputs.scan-image
@@ -229,3 +229,10 @@ jobs:
         with:
           sarif_file: reports/gitleaks.sarif
           category: gitleaks
+      - name: Checkov
+        if: hashFiles('reports/checkov.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: reports/checkov.sarif
+          category: checkov

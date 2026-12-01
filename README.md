@@ -1,12 +1,13 @@
 # Plateforme DevSecOps
 
 Contrôles de sécurité automatisés à chaque push et pull request : analyse du code
-(SAST), des dépendances (SCA), des secrets et des images Docker. Les résultats de
+(SAST), des dépendances (SCA), des secrets, de l'infrastructure as code (IaC) et
+des images Docker. Les résultats de
 tous les scanners sont **normalisés dans un modèle commun**, puis une **politique
 versionnée** décide si le pipeline passe, avertit ou échoue.
 
-> Projet HUB Epitech. Bloc 1 : intégration CI/CD et 4 familles de contrôles.
-> Suite prévue : IaC (Checkov), backend FastAPI + PostgreSQL, tableau de bord.
+> Projet HUB Epitech. Blocs 1 et 2 : intégration CI/CD et les 5 familles de contrôles.
+> Suite prévue : backend FastAPI + PostgreSQL, tableau de bord.
 
 ## Fonctionnement
 
@@ -16,14 +17,15 @@ flowchart LR
     B --> S1[SAST<br/>Semgrep]
     B --> S2[SCA<br/>Trivy fs]
     B --> S3[Secrets<br/>Gitleaks]
+    B --> S5[IaC<br/>Checkov]
     B --> S4[Image<br/>build + Trivy]
-    S1 & S2 & S3 & S4 -->|rapports JSON| G[secgate<br/>normalisation + politique]
-    S1 & S2 & S3 & S4 -->|SARIF| T[Onglet Security GitHub]
+    S1 & S2 & S3 & S5 & S4 -->|rapports JSON| G[secgate<br/>normalisation + politique]
+    S1 & S2 & S3 & S5 & S4 -->|SARIF| T[Onglet Security GitHub]
     G -->|succès / avertissement / échec| D[Statut du pipeline<br/>+ résumé + annotations]
     G -->|secgate.json| F[(futur backend)]
 ```
 
-- Les **4 scanners tournent en parallèle**, dans des conteneurs épinglés par digest.
+- Les **5 scanners tournent en parallèle**, dans des conteneurs épinglés par digest.
 - **secgate** (Python, aucune dépendance externe) convertit chaque rapport en
   constats normalisés (outil, catégorie, règle, sévérité, fichier, ligne, paquet,
   CVE, CWE, empreinte), applique la politique et les exceptions, puis rend la décision.
@@ -40,7 +42,7 @@ scripts/scan.sh all ../demo-vulnerable-app /tmp/rapports
 
 La commande lance exactement les mêmes analyses que la CI, puis affiche la décision.
 Code de sortie : `0` succès ou avertissement, `1` échec, `2` erreur.
-Un scanner seul : `scripts/scan.sh sast|sca|secrets|image <source> [rapports]`.
+Un scanner seul : `scripts/scan.sh sast|sca|secrets|iac|image <source> [rapports]`.
 
 ## Intégrer un dépôt
 
@@ -83,6 +85,7 @@ dépôt peut la remplacer par `.devsecops/policy.toml`.
 | `block-secrets` | bloque | tout secret détecté |
 | `block-critical-fixable` | bloque | CVE critique dans une dépendance ou l'image **avec correctif disponible** |
 | `block-sast-high-confidence` | bloque | faille de code HIGH détectée avec une confiance HIGH |
+| `block-iac-high` | bloque | configuration HIGH : accès public, réseau ouvert, conteneur privilégié |
 | `warn-high` | avertit | toute sévérité HIGH ou CRITICAL restante |
 | `warn-iac` | avertit | mauvaise configuration d'infrastructure |
 
@@ -114,6 +117,7 @@ signale. Les exceptions appliquées apparaissent dans le résumé.
 | Semgrep | ERROR / WARNING / INFO | HIGH / MEDIUM / LOW |
 | Trivy | CRITICAL … LOW | identique, sauf UNKNOWN → MEDIUM (prudence) |
 | Gitleaks | aucune | CRITICAL (un secret exposé est exploitable immédiatement) |
+| Checkov | aucune en open source | table [`config/checkov-severity.toml`](config/checkov-severity.toml), LOW par défaut |
 
 Les règles Semgrep portant sur Dockerfile, Terraform ou Kubernetes sont classées
 `iac`, pas `sast`.
@@ -122,8 +126,8 @@ Les règles Semgrep portant sur Dockerfile, Terraform ou Kubernetes sont classé
 
 ```
 secgate/            moteur : modèle, parseurs, politique, restitution, CLI
-  parsers/          un module par scanner (semgrep, trivy, gitleaks)
-config/             politique par défaut, configuration Gitleaks
+  parsers/          un module par scanner (semgrep, trivy, gitleaks, checkov)
+config/             politique par défaut, sévérités Checkov, configuration Gitleaks
 rules/semgrep/      règles Semgrep maison et leurs tests (semgrep --test)
 scripts/scan.sh     lancement des scanners, identique en CI et en local
 tests/              tests pytest sur de vrais rapports de scanners
@@ -135,7 +139,7 @@ docs/               architecture et maintenance
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
-.venv/bin/pytest --cov=secgate      # 52 tests, couverture ~96 %
+.venv/bin/pytest --cov=secgate      # 65 tests, couverture ~97 %
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
 

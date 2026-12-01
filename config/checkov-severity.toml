@@ -1,0 +1,47 @@
+# Sévérités des contrôles Checkov.
+#
+# Checkov open source ne fournit pas de sévérité (champ `severity` vide sans
+# compte Prisma Cloud). Cette table attribue une sévérité aux contrôles à fort
+# impact ; tout contrôle absent prend la sévérité `default`.
+#
+# Critère : impact direct sur l'exposition ou l'isolation (accès public, réseau
+# ouvert, conteneur privilégié) => HIGH ou CRITICAL ; durcissement important =>
+# MEDIUM ; bonne pratique ou hygiène (logs, réplication, cycle de vie) => LOW.
+# Si Checkov fournit lui-même une sévérité, elle est utilisée telle quelle.
+default = "LOW"
+
+[checks]
+# --- Terraform / AWS -------------------------------------------------------
+CKV_AWS_57 = "CRITICAL"   # S3 : écriture publique autorisée
+CKV_AWS_20 = "HIGH"       # S3 : ACL avec lecture publique
+CKV_AWS_24 = "HIGH"       # SSH (22) ouvert à 0.0.0.0/0
+CKV_AWS_25 = "HIGH"       # RDP (3389) ouvert à 0.0.0.0/0
+CKV_AWS_260 = "HIGH"      # HTTP (80) ouvert à 0.0.0.0/0
+CKV_AWS_17 = "HIGH"       # RDS accessible publiquement
+CKV_AWS_41 = "CRITICAL"   # identifiants AWS en clair dans le provider
+CKV_AWS_1 = "HIGH"        # IAM : politique "*:*" (administrateur complet)
+CKV2_AWS_6 = "MEDIUM"     # S3 : pas de blocage de l'accès public
+CKV_AWS_19 = "MEDIUM"     # S3 : pas de chiffrement au repos
+CKV_AWS_145 = "MEDIUM"    # S3 : pas de chiffrement KMS
+CKV_AWS_8 = "MEDIUM"      # EC2 : volume non chiffré
+CKV_AWS_79 = "MEDIUM"     # EC2 : IMDSv1 autorisé
+
+# --- Kubernetes ------------------------------------------------------------
+CKV_K8S_16 = "HIGH"       # conteneur privilégié
+CKV_K8S_20 = "HIGH"       # allowPrivilegeEscalation
+CKV_K8S_17 = "HIGH"       # partage du PID de l'hôte
+CKV_K8S_18 = "HIGH"       # partage de l'IPC de l'hôte
+CKV_K8S_19 = "HIGH"       # partage du réseau de l'hôte
+CKV_K8S_23 = "MEDIUM"     # conteneur root admis
+CKV_K8S_40 = "MEDIUM"     # UID faible
+CKV_K8S_28 = "MEDIUM"     # capacité NET_RAW
+CKV_K8S_37 = "MEDIUM"     # capacités Linux non retirées
+CKV_K8S_22 = "MEDIUM"     # système de fichiers en écriture
+CKV_K8S_14 = "MEDIUM"     # image en :latest ou sans tag
+CKV_K8S_11 = "MEDIUM"     # pas de limite CPU (déni de service)
+CKV_K8S_13 = "MEDIUM"     # pas de limite mémoire (déni de service)
+
+# --- Dockerfile ------------------------------------------------------------
+CKV_DOCKER_3 = "MEDIUM"   # aucun utilisateur non root créé
+CKV_DOCKER_8 = "MEDIUM"   # USER root en dernière instruction
+CKV_DOCKER_1 = "MEDIUM"   # port SSH exposé

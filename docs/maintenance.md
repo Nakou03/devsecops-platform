@@ -16,6 +16,13 @@ Remplacer la ligne `TRIVY_IMAGE=` par `aquasec/trivy:0.77.0@sha256:...`, puis :
 1. relancer `scripts/scan.sh all ../demo-vulnerable-app /tmp/r` ;
 2. si le format a changé, régénérer la fixture dans `tests/fixtures/` et lancer `pytest`.
 
+## Ajuster la sévérité d'un contrôle Checkov
+
+Ajouter ou modifier la ligne du contrôle dans `config/checkov-severity.toml`
+(`CKV_AWS_24 = "HIGH"`), avec un commentaire sur le risque. Les identifiants sont
+dans le rapport `checkov.json` ou dans la documentation de Checkov. Lancer `pytest` :
+la table est validée par les tests.
+
 ## Mettre à jour une action GitHub
 
 ```bash
