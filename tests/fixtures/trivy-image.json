@@ -1,0 +1,1342 @@
+{
+ "SchemaVersion": 2,
+ "Trivy": {
+  "Version": "0.76.2"
+ },
+ "ReportID": "01a2312e-1313-7266-8c13-20bca4d9c84c",
+ "CreatedAt": "2026-12-01T10:37:12.851162931Z",
+ "ArtifactID": "sha256:565c7792b79f9e9f598cd6f58f85443439766fb5f3a1c1413e61ab6ac2bcd1c5",
+ "ArtifactName": "demo-vulnerable-app:ci",
+ "ArtifactType": "container_image",
+ "Metadata": {
+  "OS": {
+   "Family": "debian",
+   "Name": "12.7"
+  },
+  "ImageID": "sha256:22dadd1bee60b17003541d6fb10b94cdfd5e009d194b969099bc378138a79353"
+ },
+ "Results": [
+  {
+   "Target": "demo-vulnerable-app:ci (debian 12.7)",
+   "Class": "os-pkgs",
+   "Type": "debian",
+   "Vulnerabilities": [
+    {
+     "VulnerabilityID": "CVE-2026-33845",
+     "VendorIDs": [
+      "DSA-6281-1"
+     ],
+     "PkgID": "libgnutls30@3.7.9-2+deb12u3",
+     "PkgName": "libgnutls30",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/libgnutls30@3.7.9-2%2Bdeb12u3?arch=amd64&distro=debian-12.7",
+      "UID": "a5b525166341e75d"
+     },
+     "InstalledVersion": "3.7.9-2+deb12u3",
+     "FixedVersion": "3.7.9-2+deb12u7",
+     "Status": "fixed",
+     "SeveritySource": "nvd",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-33845",
+     "DataSource": {
+      "ID": "debian",
+      "Name": "Debian Security Tracker",
+      "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+     },
+     "Fingerprint": "sha256:98dd78ab13802e1edc982a3e84a5e502ba3a567e9652b90e358381a46fd453a3",
+     "Title": "gnutls: GnuTLS: Denial of Service via DTLS zero-length fragment",
+     "Description": "A flaw in GnuTLS DTLS handshake parsing allows malformed fragments with zero length and non-zero offset, leading to an integer underflow during reassembly and resulting in an out-of-bounds read. This issue is remotely exploitable and may cause information disclosure or denial of service.",
+     "Severity": "CRITICAL",
+     "CweIDs": [
+      "CWE-191"
+     ],
+     "VendorSeverity": {
+      "alma": 3,
+      "amazon": 3,
+      "azure": 3,
+      "nvd": 4,
+      "oracle-oval": 3,
+      "photon": 4,
+      "redhat": 3,
+      "rocky": 3,
+      "ubuntu": 2
+     },
+     "CVSS": {
+      "nvd": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:H",
+       "V3Score": 9.1
+      },
+      "redhat": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+       "V3Score": 7.5
+      }
+     },
+     "References": [
+      "https://access.redhat.com/errata/RHSA-2026:13274",
+      "https://access.redhat.com/errata/RHSA-2026:20611",
+      "https://access.redhat.com/errata/RHSA-2026:20612",
+      "https://access.redhat.com/errata/RHSA-2026:20613",
+      "https://access.redhat.com/errata/RHSA-2026:26319",
+      "https://access.redhat.com/errata/RHSA-2026:26409",
+      "https://access.redhat.com/errata/RHSA-2026:29197",
+      "https://access.redhat.com/errata/RHSA-2026:30004",
+      "https://access.redhat.com/errata/RHSA-2026:30849",
+      "https://access.redhat.com/errata/RHSA-2026:30850",
+      "https://access.redhat.com/errata/RHSA-2026:32962",
+      "https://access.redhat.com/errata/RHSA-2026:33125",
+      "https://access.redhat.com/errata/RHSA-2026:34372",
+      "https://access.redhat.com/errata/RHSA-2026:36004",
+      "https://access.redhat.com/errata/RHSA-2026:36005",
+      "https://access.redhat.com/errata/RHSA-2026:36006",
+      "https://access.redhat.com/errata/RHSA-2026:41921",
+      "https://access.redhat.com/errata/RHSA-2026:56786",
+      "https://access.redhat.com/errata/RHSA-2026:56853",
+      "https://access.redhat.com/errata/RHSA-2026:56911",
+      "https://access.redhat.com/errata/RHSA-2026:57402",
+      "https://access.redhat.com/errata/RHSA-2026:57483",
+      "https://access.redhat.com/errata/RHSA-2026:58981",
+      "https://access.redhat.com/errata/RHSA-2026:59831",
+      "https://access.redhat.com/errata/RHSA-2026:60019",
+      "https://access.redhat.com/errata/RHSA-2026:65839",
+      "https://access.redhat.com/errata/RHSA-2026:72502",
+      "https://access.redhat.com/errata/RHSA-2026:74674",
+      "https://access.redhat.com/errata/RHSA-2026:82304",
+      "https://access.redhat.com/errata/RHSA-2026:82322",
+      "https://access.redhat.com/errata/RHSA-2026:82347",
+      "https://access.redhat.com/errata/RHSA-2026:82354",
+      "https://access.redhat.com/errata/RHSA-2026:82372",
+      "https://access.redhat.com/errata/RHSA-2026:82857",
+      "https://access.redhat.com/errata/RHSA-2026:82888",
+      "https://access.redhat.com/security/cve/CVE-2026-33845",
+      "https://bugzilla.redhat.com/2445763",
+      "https://bugzilla.redhat.com/2450624",
+      "https://bugzilla.redhat.com/2450625",
+      "https://bugzilla.redhat.com/2467279",
+      "https://bugzilla.redhat.com/2467289",
+      "https://bugzilla.redhat.com/2467437",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2445762",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2445763",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2450624",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2450625",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467279",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467289",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467437",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467441",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467448",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467450",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467451",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467678",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467686",
+      "https://creativecommons.org/licenses/by/4.0/",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-33845",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-33846",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-3832",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-3833",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42009",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42010",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42011",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42012",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42013",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42014",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42015",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-5260",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-5419",
+      "https://errata.almalinux.org/9/ALSA-2026-20612.html",
+      "https://errata.rockylinux.org/RLSA-2026:20612",
+      "https://linux.oracle.com/cve/CVE-2026-33845.html",
+      "https://linux.oracle.com/errata/ELSA-2026-50346.html",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-33845",
+      "https://security.access.redhat.com/data/csaf/v2/vex/2026/cve-2026-33845.json",
+      "https://ubuntu.com/security/notices/USN-8284-1",
+      "https://ubuntu.com/security/notices/USN-8502-1",
+      "https://www.cve.org/CVERecord?id=CVE-2026-33845",
+      "https://www.gnutls.org/security-new.html#GNUTLS-SA-2026-04-29-3"
+     ],
+     "PublishedDate": "2026-04-30T18:16:28.003Z",
+     "LastModifiedDate": "2026-12-01T03:17:15.323Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-42010",
+     "VendorIDs": [
+      "DSA-6281-1"
+     ],
+     "PkgID": "libgnutls30@3.7.9-2+deb12u3",
+     "PkgName": "libgnutls30",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/libgnutls30@3.7.9-2%2Bdeb12u3?arch=amd64&distro=debian-12.7",
+      "UID": "a5b525166341e75d"
+     },
+     "InstalledVersion": "3.7.9-2+deb12u3",
+     "FixedVersion": "3.7.9-2+deb12u7",
+     "Status": "fixed",
+     "SeveritySource": "nvd",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-42010",
+     "DataSource": {
+      "ID": "debian",
+      "Name": "Debian Security Tracker",
+      "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+     },
+     "Fingerprint": "sha256:81df1148ad4bfcfe49d68774ca0a7fd1abea57c542f2e5f6293d8866af1c8392",
+     "Title": "gnutls: gnutls: Authentication Bypass via NUL Character in Username",
+     "Description": "A flaw was found in gnutls. Servers configured with RSA-PSK (Rivest\u2013Shamir\u2013Adleman \u2013 Pre-Shared Key) wrongfully matched usernames containing a NUL character with truncated usernames. A remote attacker could exploit this by sending a specially crafted username, leading to an authentication bypass. Th",
+     "Severity": "CRITICAL",
+     "CweIDs": [
+      "CWE-170",
+      "CWE-626"
+     ],
+     "VendorSeverity": {
+      "alma": 3,
+      "amazon": 3,
+      "azure": 2,
+      "nvd": 4,
+      "oracle-oval": 3,
+      "photon": 4,
+      "redhat": 3,
+      "rocky": 3,
+      "ubuntu": 2
+     },
+     "CVSS": {
+      "nvd": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+       "V3Score": 9.8
+      },
+      "redhat": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N",
+       "V3Score": 7.1
+      }
+     },
+     "References": [
+      "https://access.redhat.com/errata/RHSA-2026:13274",
+      "https://access.redhat.com/errata/RHSA-2026:20611",
+      "https://access.redhat.com/errata/RHSA-2026:20612",
+      "https://access.redhat.com/errata/RHSA-2026:20613",
+      "https://access.redhat.com/errata/RHSA-2026:26319",
+      "https://access.redhat.com/errata/RHSA-2026:26409",
+      "https://access.redhat.com/errata/RHSA-2026:29197",
+      "https://access.redhat.com/errata/RHSA-2026:30004",
+      "https://access.redhat.com/errata/RHSA-2026:30849",
+      "https://access.redhat.com/errata/RHSA-2026:30850",
+      "https://access.redhat.com/errata/RHSA-2026:32962",
+      "https://access.redhat.com/errata/RHSA-2026:33125",
+      "https://access.redhat.com/errata/RHSA-2026:34764",
+      "https://access.redhat.com/errata/RHSA-2026:34788",
+      "https://access.redhat.com/errata/RHSA-2026:34790",
+      "https://access.redhat.com/errata/RHSA-2026:36004",
+      "https://access.redhat.com/errata/RHSA-2026:36005",
+      "https://access.redhat.com/errata/RHSA-2026:36006",
+      "https://access.redhat.com/errata/RHSA-2026:40762",
+      "https://access.redhat.com/errata/RHSA-2026:41921",
+      "https://access.redhat.com/errata/RHSA-2026:56853",
+      "https://access.redhat.com/errata/RHSA-2026:57483",
+      "https://access.redhat.com/errata/RHSA-2026:58981",
+      "https://access.redhat.com/errata/RHSA-2026:59831",
+      "https://access.redhat.com/errata/RHSA-2026:60019",
+      "https://access.redhat.com/errata/RHSA-2026:62409",
+      "https://access.redhat.com/errata/RHSA-2026:65839",
+      "https://access.redhat.com/errata/RHSA-2026:67857",
+      "https://access.redhat.com/errata/RHSA-2026:72502",
+      "https://access.redhat.com/errata/RHSA-2026:74674",
+      "https://access.redhat.com/errata/RHSA-2026:82304",
+      "https://access.redhat.com/errata/RHSA-2026:82322",
+      "https://access.redhat.com/errata/RHSA-2026:82347",
+      "https://access.redhat.com/errata/RHSA-2026:82354",
+      "https://access.redhat.com/errata/RHSA-2026:82372",
+      "https://access.redhat.com/errata/RHSA-2026:82857",
+      "https://access.redhat.com/errata/RHSA-2026:82888",
+      "https://access.redhat.com/security/cve/CVE-2026-42010",
+      "https://bugzilla.redhat.com/2445763",
+      "https://bugzilla.redhat.com/2450624",
+      "https://bugzilla.redhat.com/2450625",
+      "https://bugzilla.redhat.com/2467279",
+      "https://bugzilla.redhat.com/2467289",
+      "https://bugzilla.redhat.com/2467437",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2445762",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2445763",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2450624",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2450625",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467279",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467289",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467437",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467441",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467448",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467450",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467451",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467678",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2467686",
+      "https://creativecommons.org/licenses/by/4.0/",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-33845",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-33846",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-3832",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-3833",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42009",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42010",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42011",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42012",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42013",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42014",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42015",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-5260",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-5419",
+      "https://errata.almalinux.org/9/ALSA-2026-20612.html",
+      "https://errata.rockylinux.org/RLSA-2026:20612",
+      "https://linux.oracle.com/cve/CVE-2026-42010.html",
+      "https://linux.oracle.com/errata/ELSA-2026-50346.html",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-42010",
+      "https://security.access.redhat.com/data/csaf/v2/vex/2026/cve-2026-42010.json",
+      "https://ubuntu.com/security/notices/USN-8284-1",
+      "https://ubuntu.com/security/notices/USN-8502-1",
+      "https://www.cve.org/CVERecord?id=CVE-2026-42010",
+      "https://www.gnutls.org/security-new.html#GNUTLS-SA-2026-04-29-4"
+     ],
+     "PublishedDate": "2026-05-07T12:16:17.977Z",
+     "LastModifiedDate": "2026-11-20T17:11:45.567Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2011-3374",
+     "PkgID": "apt@2.6.1",
+     "PkgName": "apt",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/apt@2.6.1?arch=amd64&distro=debian-12.7",
+      "UID": "dd0358fb6b27e526"
+     },
+     "InstalledVersion": "2.6.1",
+     "Status": "affected",
+     "SeveritySource": "debian",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2011-3374",
+     "DataSource": {
+      "ID": "debian",
+      "Name": "Debian Security Tracker",
+      "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+     },
+     "Fingerprint": "sha256:5cbbc75464372cc2c911c9f36f3722513392ce032ae89ab81a34a7913f5b6e7d",
+     "Title": "It was found that apt-key in apt, all versions, do not correctly valid ...",
+     "Description": "It was found that apt-key in apt, all versions, do not correctly validate gpg keys with the master keyring, leading to a potential man-in-the-middle attack.",
+     "Severity": "LOW",
+     "CweIDs": [
+      "CWE-347"
+     ],
+     "VendorSeverity": {
+      "debian": 1,
+      "nvd": 1
+     },
+     "CVSS": {
+      "nvd": {
+       "V2Vector": "AV:N/AC:M/Au:N/C:N/I:P/A:N",
+       "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+       "V2Score": 4.3,
+       "V3Score": 3.7
+      }
+     },
+     "References": [
+      "https://access.redhat.com/security/cve/cve-2011-3374",
+      "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=642480",
+      "https://people.canonical.com/~ubuntu-security/cve/2011/CVE-2011-3374.html",
+      "https://seclists.org/fulldisclosure/2011/Sep/221",
+      "https://security-tracker.debian.org/tracker/CVE-2011-3374",
+      "https://snyk.io/vuln/SNYK-LINUX-APT-116518",
+      "https://ubuntu.com/security/CVE-2011-3374"
+     ],
+     "PublishedDate": "2019-11-26T00:15:11.03Z",
+     "LastModifiedDate": "2024-11-21T01:30:22.61Z"
+    },
+    {
+     "VulnerabilityID": "TEMP-0841856-B18BAF",
+     "PkgID": "bash@5.2.15-2+b7",
+     "PkgName": "bash",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/bash@5.2.15-2%2Bb7?arch=amd64&distro=debian-12.7",
+      "UID": "22167f08bd1aa2c4"
+     },
+     "InstalledVersion": "5.2.15-2+b7",
+     "Status": "affected",
+     "SeveritySource": "debian",
+     "PrimaryURL": "https://security-tracker.debian.org/tracker/TEMP-0841856-B18BAF",
+     "DataSource": {
+      "ID": "debian",
+      "Name": "Debian Security Tracker",
+      "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+     },
+     "Fingerprint": "sha256:7c16ad97ac8daf863acea11aec61941c41aed152a3dc11dc6b800da2bfc08490",
+     "Title": "[Privilege escalation possible to other user than root]",
+     "Severity": "LOW",
+     "VendorSeverity": {
+      "debian": 1
+     },
+     "Description": ""
+    },
+    {
+     "VulnerabilityID": "CVE-2026-109518",
+     "VendorIDs": [
+      "DLA-4880-1"
+     ],
+     "PkgID": "apt@2.6.1",
+     "PkgName": "apt",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/apt@2.6.1?arch=amd64&distro=debian-12.7",
+      "UID": "dd0358fb6b27e526"
+     },
+     "InstalledVersion": "2.6.1",
+     "FixedVersion": "2.6.2",
+     "Status": "fixed",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-109518",
+     "DataSource": {
+      "ID": "debian",
+      "Name": "Debian Security Tracker",
+      "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+     },
+     "Fingerprint": "sha256:e25927c01893a700058f7025f383dbf74e21e73b758ff69c23a4fe9d580e99ba",
+     "Title": "apt: apt: Remote code execution via hard link reuse during package download retries",
+     "Description": "On Debian, Ubuntu, and derivative Linux distributions, an on-path attacker who can manipulate the HTTP traffic (including a malicious mirror or proxy) between an APT client and an archive server triggered by a package install can trick the client into installing an attacker-controlled unverified pac",
+     "Severity": "HIGH",
+     "CweIDs": [
+      "CWE-62",
+      "CWE-367"
+     ],
+     "VendorSeverity": {
+      "redhat": 3,
+      "ubuntu": 3
+     },
+     "CVSS": {
+      "redhat": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+       "V3Score": 8.1
+      }
+     },
+     "References": [
+      "http://www.openwall.com/lists/oss-security/2026/11/04/12",
+      "https://access.redhat.com/security/cve/CVE-2026-109518",
+      "https://lists.debian.org/debian-lts-announce/2026/11/msg00004.html",
+      "https://lists.debian.org/debian-security-announce/2026/msg00526.html",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-109518",
+      "https://ubuntu.com/blog/apt-vulnerability-fixes-available",
+      "https://ubuntu.com/security/notices/USN-8996-1",
+      "https://www.cve.org/CVERecord?id=CVE-2026-109518"
+     ],
+     "PublishedDate": "2026-11-04T16:17:33.01Z",
+     "LastModifiedDate": "2026-11-12T20:04:52.377Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-53613",
+     "PkgID": "bsdutils@1:2.38.1-5+deb12u1",
+     "PkgName": "bsdutils",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u1?arch=amd64&distro=debian-12.7&epoch=1",
+      "UID": "851ca5c4e2483300"
+     },
+     "InstalledVersion": "1:2.38.1-5+deb12u1",
+     "Status": "affected",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-53613",
+     "DataSource": {
+      "ID": "debian",
+      "Name": "Debian Security Tracker",
+      "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+     },
+     "Fingerprint": "sha256:34be66c35171d4f641e3680f08bcf86333b82af8704307719496e986d0cdb502",
+     "Title": "util-linux: TOCTOU in the mount program via ancestor directory swap on target path",
+     "Description": "util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pat",
+     "Severity": "HIGH",
+     "CweIDs": [
+      "CWE-367"
+     ],
+     "VendorSeverity": {
+      "alma": 3,
+      "azure": 3,
+      "oracle-oval": 3,
+      "redhat": 3,
+      "rocky": 3,
+      "ubuntu": 2
+     },
+     "CVSS": {
+      "redhat": {
+       "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+       "V3Score": 7
+      }
+     },
+     "References": [
+      "https://access.redhat.com/errata/RHSA-2026:96212",
+      "https://access.redhat.com/errata/RHSA-2026:97522",
+      "https://access.redhat.com/security/cve/CVE-2026-53613",
+      "https://bugzilla.redhat.com/2494101",
+      "https://bugzilla.redhat.com/2519646",
+      "https://bugzilla.redhat.com/2552551",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2494101",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2519646",
+      "https://creativecommons.org/licenses/by/4.0/",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-13595",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53613",
+      "https://errata.almalinux.org/8/ALSA-2026-96212.html",
+      "https://errata.rockylinux.org/RLSA-2026:97522",
+      "https://github.com/util-linux/util-linux/commit/0b010025a0e429bc80355c94db86a843395d49e2",
+      "https://github.com/util-linux/util-linux/commit/0d3d55975aa3492c62fd345eac38f41cd166c0b0",
+      "https://github.com/util-linux/util-linux/commit/2c773f336134acf016e639abb6f12ba7341fe4b8",
+      "https://github.com/util-linux/util-linux/commit/39fef62bf3226abb6bb018fa8750afa0327e84b4",
+      "https://github.com/util-linux/util-linux/commit/472cc3fb2d4d47cca7aab2e0b59eb3fb8a9359ec",
+      "https://github.com/util-linux/util-linux/commit/646fb66603d10a7ac337e14f566f1af48e3107c9",
+      "https://github.com/util-linux/util-linux/commit/708d1b3c51932dc5ba8082c7368187715e6a8d78",
+      "https://github.com/util-linux/util-linux/commit/78a860982e036f38fe9c0b3344998df5ac2c2ff5",
+      "https://github.com/util-linux/util-linux/commit/85d16b341f7232c9dbb4884b632e1e956584bee9",
+      "https://github.com/util-linux/util-linux/commit/a9508d216eb8977979102782672e0470cc9bf2a2",
+      "https://github.com/util-linux/util-linux/releases/tag/v2.41.5",
+      "https://github.com/util-linux/util-linux/releases/tag/v2.42.2",
+      "https://github.com/util-linux/util-linux/releases/tag/v2.42.4",
+      "https://github.com/util-linux/util-linux/security/advisories/GHSA-8gj5-72r3-428g",
+      "https://linux.oracle.com/cve/CVE-2026-53613.html",
+      "https://linux.oracle.com/errata/ELSA-2026-97522.html",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-53613",
+      "https://ubuntu.com/security/notices/USN-8702-1",
+      "https://www.cve.org/CVERecord?id=CVE-2026-53613"
+     ],
+     "PublishedDate": "2026-10-14T15:17:20.41Z",
+     "LastModifiedDate": "2026-10-16T16:00:33.533Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-53615",
+     "PkgID": "bsdutils@1:2.38.1-5+deb12u1",
+     "PkgName": "bsdutils",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u1?arch=amd64&distro=debian-12.7&epoch=1",
+      "UID": "851ca5c4e2483300"
+     },
+     "InstalledVersion": "1:2.38.1-5+deb12u1",
+     "Status": "affected",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-53615",
+     "DataSource": {
+      "ID": "debian",
+      "Name": "Debian Security Tracker",
+      "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+     },
+     "Fingerprint": "sha256:3575dd05bdae373e4eaa2999024581dbf96e7f75ccd515df09d29350a5e9218d",
+     "Title": "util-linux: util-linux: Partition metadata compromise via integer overflow in DOS partition parser",
+     "Description": "util-linux is a random collection of Linux utilities. Before util-linux 2.41.4, `parse_dos_extended()` in `libblkid/src/partitions/dos.c` computes an extended-partition start sector with 32-bit addition and does not apply the extended-area bounds checks to the first two EBR entries. A local attacker",
+     "Severity": "HIGH",
+     "CweIDs": [
+      "CWE-190"
+     ],
+     "VendorSeverity": {
+      "alma": 3,
+      "amazon": 3,
+      "azure": 3,
+      "oracle-oval": 3,
+      "redhat": 3,
+      "rocky": 3,
+      "ubuntu": 2
+     },
+     "CVSS": {
+      "redhat": {
+       "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:L/I:H/A:H",
+       "V3Score": 8
+      }
+     },
+     "References": [
+      "https://access.redhat.com/errata/RHSA-2026:98519",
+      "https://access.redhat.com/security/cve/CVE-2026-53615",
+      "https://bugzilla.redhat.com/2552551",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2552551",
+      "https://creativecommons.org/licenses/by/4.0/",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53615",
+      "https://errata.almalinux.org/9/ALSA-2026-98519.html",
+      "https://errata.rockylinux.org/RLSA-2026:98519",
+      "https://github.com/util-linux/util-linux/commit/05c2dbadf34cc74192287f377904afaaf4061623",
+      "https://github.com/util-linux/util-linux/commit/a2d858176b609ab5b8535021a3af9cd302d23d31",
+      "https://github.com/util-linux/util-linux/commit/e9d544d013267ea86b70ee8ff78abd280e6641af",
+      "https://github.com/util-linux/util-linux/releases/tag/v2.41.4",
+      "https://github.com/util-linux/util-linux/security/advisories/GHSA-h4rw-gv36-wmp5",
+      "https://linux.oracle.com/cve/CVE-2026-53615.html",
+      "https://linux.oracle.com/errata/ELSA-2026-98630.html",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-53615",
+      "https://ubuntu.com/security/notices/USN-8702-1",
+      "https://www.cve.org/CVERecord?id=CVE-2026-53615"
+     ],
+     "PublishedDate": "2026-10-14T16:17:46.07Z",
+     "LastModifiedDate": "2026-10-16T16:00:33.533Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-78410",
+     "PkgID": "bsdutils@1:2.38.1-5+deb12u1",
+     "PkgName": "bsdutils",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u1?arch=amd64&distro=debian-12.7&epoch=1",
+      "UID": "851ca5c4e2483300"
+     },
+     "InstalledVersion": "1:2.38.1-5+deb12u1",
+     "Status": "affected",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-78410",
+     "DataSource": {
+      "ID": "debian",
+      "Name": "Debian Security Tracker",
+      "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+     },
+     "Fingerprint": "sha256:1f370b24f075a0a27341e58bf4303429739962fe8f040e8ee75b54e13678c6ac",
+     "Title": "util-linux: util-linux: restricted bind mounts do not pin the source, allowing X-mount.owner/group/mode redirection",
+     "Description": "A flaw was found in util-linux. Restricted bind mounts take the source path from fstab but do not pin that source before the privileged mount. A local unprivileged user who can replace the authorized source or a writable ancestor can redirect SUID mount(8) to bind another host directory. If the fsta",
+     "Severity": "HIGH",
+     "CweIDs": [
+      "CWE-367"
+     ],
+     "VendorSeverity": {
+      "azure": 3,
+      "bottlerocket": 3,
+      "oracle-oval": 3,
+      "photon": 3,
+      "redhat": 3,
+      "rocky": 3,
+      "ubuntu": 2
+     },
+     "CVSS": {
+      "redhat": {
+       "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+       "V3Score": 7.8
+      }
+     },
+     "References": [
+      "http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-78410",
+      "https://access.redhat.com/errata/RHSA-2026:105061",
+      "https://access.redhat.com/errata/RHSA-2026:63162",
+      "https://access.redhat.com/errata/RHSA-2026:93461",
+      "https://access.redhat.com/errata/RHSA-2026:95365",
+      "https://access.redhat.com/security/cve/CVE-2026-78410",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2454956",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2494101",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2519646",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2519647",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2519648",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2521999",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2522497",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2522684",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2552551",
+      "https://creativecommons.org/licenses/by/4.0/",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-13595",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-27456",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53612",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53613",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53614",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53615",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-76642",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-78408",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-78410",
+      "https://errata.rockylinux.org/RLSA-2026:93461",
+      "https://github.com/bottlerocket-os/bottlerocket-core-kit/blob/develop/advisories/18.0.0/BRSA-ldtjz3bcx3qo.toml",
+      "https://github.com/util-linux/util-linux/security/advisories/GHSA-rh77-686x-2f2m",
+      "https://linux.oracle.com/cve/CVE-2026-78410.html",
+      "https://linux.oracle.com/errata/ELSA-2026-93461.html",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-78410",
+      "https://www.cve.org/CVERecord?id=CVE-2026-78410"
+     ],
+     "PublishedDate": "2026-09-02T16:17:23.983Z",
+     "LastModifiedDate": "2026-11-30T18:19:58.773Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-13595",
+     "PkgID": "bsdutils@1:2.38.1-5+deb12u1",
+     "PkgName": "bsdutils",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u1?arch=amd64&distro=debian-12.7&epoch=1",
+      "UID": "851ca5c4e2483300"
+     },
+     "InstalledVersion": "1:2.38.1-5+deb12u1",
+     "Status": "affected",
+     "SeveritySource": "nvd",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-13595",
+     "DataSource": {
+      "ID": "debian",
+      "Name": "Debian Security Tracker",
+      "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+     },
+     "Fingerprint": "sha256:16d86bcdb5e89d354f9ff1b63dfd09f677a27b281ffa02c85bf8067c79fcb2cc",
+     "Title": "util-linux: util-linux: heap use-after-free in libblkid nested partition probing",
+     "Description": "A flaw was found in the libblkid library of util-linux. During nested partition probing, the BSD, Minix, Solaris x86, and UnixWare partition probers cache a raw pointer to a parent partition entry in a dynamically allocated array. When subsequent partition additions cause the array to be reallocated",
+     "Severity": "MEDIUM",
+     "CweIDs": [
+      "CWE-416"
+     ],
+     "VendorSeverity": {
+      "alma": 3,
+      "azure": 2,
+      "julia": 2,
+      "nvd": 2,
+      "oracle-oval": 3,
+      "redhat": 2,
+      "rocky": 3,
+      "ubuntu": 2
+     },
+     "CVSS": {
+      "julia": {
+       "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:L/I:N/A:H",
+       "V3Score": 5.3
+      },
+      "nvd": {
+       "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:L/I:N/A:H",
+       "V3Score": 5.3
+      },
+      "redhat": {
+       "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:H",
+       "V3Score": 6.8
+      }
+     },
+     "References": [
+      "https://access.redhat.com/errata/RHSA-2026:102947",
+      "https://access.redhat.com/errata/RHSA-2026:104803",
+      "https://access.redhat.com/errata/RHSA-2026:105061",
+      "https://access.redhat.com/errata/RHSA-2026:26573",
+      "https://access.redhat.com/errata/RHSA-2026:93461",
+      "https://access.redhat.com/errata/RHSA-2026:95365",
+      "https://access.redhat.com/errata/RHSA-2026:96212",
+      "https://access.redhat.com/errata/RHSA-2026:97522",
+      "https://access.redhat.com/errata/RHSA-2026:99119",
+      "https://access.redhat.com/security/cve/CVE-2026-13595",
+      "https://bugzilla.redhat.com/2494101",
+      "https://bugzilla.redhat.com/2519646",
+      "https://bugzilla.redhat.com/2552551",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2494101",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2519646",
+      "https://creativecommons.org/licenses/by/4.0/",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-13595",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53613",
+      "https://errata.almalinux.org/8/ALSA-2026-96212.html",
+      "https://errata.rockylinux.org/RLSA-2026:97522",
+      "https://github.com/util-linux/util-linux/commit/c0186f14fbdb02f64c8e0ba701ce727ea764ff4c",
+      "https://linux.oracle.com/cve/CVE-2026-13595.html",
+      "https://linux.oracle.com/errata/ELSA-2026-97522.html",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-13595",
+      "https://ubuntu.com/security/notices/USN-8702-1",
+      "https://www.cve.org/CVERecord?id=CVE-2026-13595"
+     ],
+     "PublishedDate": "2026-06-29T09:16:28.303Z",
+     "LastModifiedDate": "2026-12-01T02:18:04.227Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-27456",
+     "PkgID": "bsdutils@1:2.38.1-5+deb12u1",
+     "PkgName": "bsdutils",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u1?arch=amd64&distro=debian-12.7&epoch=1",
+      "UID": "851ca5c4e2483300"
+     },
+     "InstalledVersion": "1:2.38.1-5+deb12u1",
+     "Status": "affected",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-27456",
+     "DataSource": {
+      "ID": "debian",
+      "Name": "Debian Security Tracker",
+      "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+     },
+     "Fingerprint": "sha256:5d348491072202d2de3a0973964ce0e62ccf503b5e25d9473a72546007cdec13",
+     "Title": "util-linux: TOCTOU in the mount program when setting up loop devices",
+     "Description": "util-linux is a random collection of Linux utilities. Prior to version 2.41.4, a TOCTOU (Time-of-Check-Time-of-Use) vulnerability has been identified in the SUID binary /usr/bin/mount from util-linux. The mount binary, when setting up loop devices, validates the source file path with user privileges",
+     "Severity": "MEDIUM",
+     "CweIDs": [
+      "CWE-59",
+      "CWE-269",
+      "CWE-367"
+     ],
+     "VendorSeverity": {
+      "azure": 2,
+      "bottlerocket": 2,
+      "julia": 2,
+      "oracle-oval": 3,
+      "photon": 2,
+      "redhat": 2,
+      "rocky": 3,
+      "ubuntu": 2
+     },
+     "CVSS": {
+      "julia": {
+       "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N",
+       "V3Score": 4.7
+      },
+      "redhat": {
+       "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N",
+       "V3Score": 4.7
+      }
+     },
+     "References": [
+      "http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-27456",
+      "https://access.redhat.com/errata/RHSA-2026:93461",
+      "https://access.redhat.com/security/cve/CVE-2026-27456",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2454956",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2494101",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2519646",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2519647",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2519648",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2521999",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2522497",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2522684",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2552551",
+      "https://creativecommons.org/licenses/by/4.0/",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-13595",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-27456",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53612",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53613",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53614",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53615",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-76642",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-78408",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-78410",
+      "https://errata.rockylinux.org/RLSA-2026:93461",
+      "https://github.com/bottlerocket-os/bottlerocket-core-kit/blob/develop/advisories/14.5.0/BRSA-jgcxwcxt3sxd.toml",
+      "https://github.com/util-linux/util-linux/commit/5e390467b26a3cf3fecc04e1a0d482dff3162fc4",
+      "https://github.com/util-linux/util-linux/releases/tag/v2.41.4",
+      "https://github.com/util-linux/util-linux/security/advisories/GHSA-qq4x-vfq4-9h9g",
+      "https://linux.oracle.com/cve/CVE-2026-27456.html",
+      "https://linux.oracle.com/errata/ELSA-2026-93461.html",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-27456",
+      "https://ubuntu.com/security/notices/USN-8702-1",
+      "https://www.cve.org/CVERecord?id=CVE-2026-27456"
+     ],
+     "PublishedDate": "2026-04-03T22:16:25.4Z",
+     "LastModifiedDate": "2026-07-24T22:10:00.14Z"
+    }
+   ]
+  },
+  {
+   "Target": "Python",
+   "Class": "lang-pkgs",
+   "Type": "python-pkg",
+   "Vulnerabilities": [
+    {
+     "VulnerabilityID": "CVE-2020-14343",
+     "VendorIDs": [
+      "GHSA-8q59-q68h-6hv4"
+     ],
+     "PkgName": "PyYAML",
+     "PkgPath": "usr/local/lib/python3.8/site-packages/PyYAML-5.3.1.dist-info/METADATA",
+     "PkgIdentifier": {
+      "PURL": "pkg:pypi/pyyaml@5.3.1",
+      "UID": "f5a4d8a6eb39b23d"
+     },
+     "InstalledVersion": "5.3.1",
+     "FixedVersion": "5.4",
+     "Status": "fixed",
+     "SeveritySource": "ghsa",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2020-14343",
+     "DataSource": {
+      "ID": "ghsa",
+      "Name": "GitHub Security Advisory pip",
+      "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Apip"
+     },
+     "Fingerprint": "sha256:b5dbd77bdddc79c6dcf08541521c52a3b4711bb3e7d29724084c94ea53d762be",
+     "Title": "PyYAML: incomplete fix for CVE-2020-1747",
+     "Description": "A vulnerability was discovered in the PyYAML library in versions before 5.4, where it is susceptible to arbitrary code execution when it processes untrusted YAML files through the full_load method or with the FullLoader loader. Applications that use the library to process untrusted input may be vuln",
+     "Severity": "CRITICAL",
+     "CweIDs": [
+      "CWE-20"
+     ],
+     "VendorSeverity": {
+      "alma": 2,
+      "cbl-mariner": 4,
+      "ghsa": 4,
+      "nvd": 4,
+      "oracle-oval": 2,
+      "photon": 4,
+      "redhat": 2,
+      "rocky": 2,
+      "ubuntu": 2
+     },
+     "CVSS": {
+      "ghsa": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+       "V40Vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+       "V3Score": 9.8,
+       "V40Score": 9.3
+      },
+      "nvd": {
+       "V2Vector": "AV:N/AC:L/Au:N/C:C/I:C/A:C",
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+       "V2Score": 10,
+       "V3Score": 9.8
+      },
+      "redhat": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+       "V3Score": 9.8
+      }
+     },
+     "References": [
+      "https://access.redhat.com/security/cve/CVE-2020-14343",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=1860466",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-14343",
+      "https://errata.almalinux.org/8/ALSA-2021-2583.html",
+      "https://errata.rockylinux.org/RLSA-2021:2583",
+      "https://github.com/SeldonIO/seldon-core/issues/2252",
+      "https://github.com/advisories/GHSA-8q59-q68h-6hv4",
+      "https://github.com/pypa/advisory-database/tree/main/vulns/pyyaml/PYSEC-2021-142.yaml",
+      "https://github.com/yaml/pyyaml",
+      "https://github.com/yaml/pyyaml/commit/a001f2782501ad2d24986959f0239a354675f9dc",
+      "https://github.com/yaml/pyyaml/issues/420",
+      "https://github.com/yaml/pyyaml/issues/420#issuecomment-663673966",
+      "https://github.com/yaml/pyyaml/wiki/PyYAML-yaml.load%28input%29-Deprecation",
+      "https://linux.oracle.com/cve/CVE-2020-14343.html",
+      "https://linux.oracle.com/errata/ELSA-2021-2583.html",
+      "https://nvd.nist.gov/vuln/detail/CVE-2020-14343",
+      "https://pypi.org/project/PyYAML",
+      "https://ubuntu.com/security/notices/USN-4940-1",
+      "https://www.cve.org/CVERecord?id=CVE-2020-14343",
+      "https://www.oracle.com/security-alerts/cpuapr2022.html",
+      "https://www.oracle.com/security-alerts/cpujul2022.html"
+     ],
+     "PublishedDate": "2021-02-09T21:15:12.707Z",
+     "LastModifiedDate": "2026-06-17T02:54:34.453Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2023-30861",
+     "VendorIDs": [
+      "GHSA-m2qf-hxjv-5gpq"
+     ],
+     "PkgName": "Flask",
+     "PkgPath": "usr/local/lib/python3.8/site-packages/Flask-2.2.2.dist-info/METADATA",
+     "PkgIdentifier": {
+      "PURL": "pkg:pypi/flask@2.2.2",
+      "UID": "fdcd7ef879c466e6"
+     },
+     "InstalledVersion": "2.2.2",
+     "FixedVersion": "2.3.2, 2.2.5",
+     "Status": "fixed",
+     "SeveritySource": "ghsa",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-30861",
+     "DataSource": {
+      "ID": "ghsa",
+      "Name": "GitHub Security Advisory pip",
+      "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Apip"
+     },
+     "Fingerprint": "sha256:22325d409a0d16ef1e02a6df148c5f514126eff41c7425ce1b19b24d6bc64ca9",
+     "Title": "flask: Possible disclosure of permanent session cookie due to missing Vary: Cookie header",
+     "Description": "Flask is a lightweight WSGI web application framework. When all of the following conditions are met, a response containing data intended for one client may be cached and subsequently sent by the proxy to other clients. If the proxy also caches `Set-Cookie` headers, it may send one client's `session`",
+     "Severity": "HIGH",
+     "CweIDs": [
+      "CWE-539"
+     ],
+     "VendorSeverity": {
+      "amazon": 3,
+      "ghsa": 3,
+      "nvd": 3,
+      "oracle-oval": 3,
+      "redhat": 3,
+      "ubuntu": 2
+     },
+     "CVSS": {
+      "ghsa": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+       "V40Vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+       "V3Score": 7.5,
+       "V40Score": 8.7
+      },
+      "nvd": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+       "V3Score": 7.5
+      },
+      "redhat": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+       "V3Score": 7.5
+      }
+     },
+     "References": [
+      "https://access.redhat.com/security/cve/CVE-2023-30861",
+      "https://github.com/pallets/flask",
+      "https://github.com/pallets/flask/commit/70f906c51ce49c485f1d355703e9cc3386b1cc2b",
+      "https://github.com/pallets/flask/commit/8646edca6f47e2cd57464081b3911218d4734f8d%20%282.2.5%29",
+      "https://github.com/pallets/flask/commit/8705dd39c4fa563ea0fe0bf84c85da8fcc98b88d%20%282.3.2%29",
+      "https://github.com/pallets/flask/commit/afd63b16170b7c047f5758eb910c416511e9c965",
+      "https://github.com/pallets/flask/releases/tag/2.2.5",
+      "https://github.com/pallets/flask/releases/tag/2.3.2",
+      "https://github.com/pallets/flask/security/advisories/GHSA-m2qf-hxjv-5gpq",
+      "https://github.com/pypa/advisory-database/tree/main/vulns/flask/PYSEC-2023-62.yaml",
+      "https://linux.oracle.com/cve/CVE-2023-30861.html",
+      "https://linux.oracle.com/errata/ELSA-2023-12710.html",
+      "https://lists.debian.org/debian-lts-announce/2023/08/msg00024.html",
+      "https://nvd.nist.gov/vuln/detail/CVE-2023-30861",
+      "https://security.netapp.com/advisory/ntap-20230818-0006",
+      "https://security.netapp.com/advisory/ntap-20230818-0006/",
+      "https://ubuntu.com/security/notices/USN-6111-1",
+      "https://www.cve.org/CVERecord?id=CVE-2023-30861",
+      "https://www.debian.org/security/2023/dsa-5442"
+     ],
+     "PublishedDate": "2023-05-02T18:15:52.373Z",
+     "LastModifiedDate": "2026-06-17T05:55:47.853Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-27205",
+     "VendorIDs": [
+      "GHSA-68rp-wp8r-4726"
+     ],
+     "PkgName": "Flask",
+     "PkgPath": "usr/local/lib/python3.8/site-packages/Flask-2.2.2.dist-info/METADATA",
+     "PkgIdentifier": {
+      "PURL": "pkg:pypi/flask@2.2.2",
+      "UID": "fdcd7ef879c466e6"
+     },
+     "InstalledVersion": "2.2.2",
+     "FixedVersion": "3.1.3",
+     "Status": "fixed",
+     "SeveritySource": "ghsa",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-27205",
+     "DataSource": {
+      "ID": "ghsa",
+      "Name": "GitHub Security Advisory pip",
+      "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Apip"
+     },
+     "Fingerprint": "sha256:8c98f5aa6716f73ae663bac48455f7d98fee7ec96affbe850fb76eac0c54a563",
+     "Title": "flask: Flask: Information disclosure via improper caching of session data",
+     "Description": "Flask is a web server gateway interface (WSGI) web application framework. In versions 3.1.2 and below, when the session object is accessed, Flask should set the Vary: Cookie header., resulting in a Use of Cache Containing Sensitive Information vulnerability. The logic instructs caches not to cache t",
+     "Severity": "LOW",
+     "CweIDs": [
+      "CWE-524"
+     ],
+     "VendorSeverity": {
+      "amazon": 2,
+      "ghsa": 1,
+      "nvd": 2,
+      "redhat": 2,
+      "ubuntu": 1
+     },
+     "CVSS": {
+      "ghsa": {
+       "V40Vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N",
+       "V40Score": 2.3
+      },
+      "nvd": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:N",
+       "V3Score": 4.3
+      },
+      "redhat": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:N",
+       "V3Score": 4.3
+      }
+     },
+     "References": [
+      "https://access.redhat.com/security/cve/CVE-2026-27205",
+      "https://github.com/pallets/flask",
+      "https://github.com/pallets/flask/commit/089cb86dd22bff589a4eafb7ab8e42dc357623b4",
+      "https://github.com/pallets/flask/releases/tag/3.1.3",
+      "https://github.com/pallets/flask/security/advisories/GHSA-68rp-wp8r-4726",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-27205",
+      "https://ubuntu.com/security/notices/USN-8104-1",
+      "https://www.cve.org/CVERecord?id=CVE-2026-27205"
+     ],
+     "PublishedDate": "2026-02-21T06:17:00.91Z",
+     "LastModifiedDate": "2026-06-17T10:26:50.7Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2024-22195",
+     "VendorIDs": [
+      "GHSA-h5c8-rqwp-cp95"
+     ],
+     "PkgName": "Jinja2",
+     "PkgPath": "usr/local/lib/python3.8/site-packages/Jinja2-3.1.2.dist-info/METADATA",
+     "PkgIdentifier": {
+      "PURL": "pkg:pypi/jinja2@3.1.2",
+      "UID": "6fc8626b3021536f"
+     },
+     "InstalledVersion": "3.1.2",
+     "FixedVersion": "3.1.3",
+     "Status": "fixed",
+     "SeveritySource": "ghsa",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-22195",
+     "DataSource": {
+      "ID": "ghsa",
+      "Name": "GitHub Security Advisory pip",
+      "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Apip"
+     },
+     "Fingerprint": "sha256:ee0445d46bc83eff889e059a9bdff823b3f8d33610080fe17520948011d10785",
+     "Title": "jinja2: HTML attribute injection when passing user input as keys to xmlattr filter",
+     "Description": "Jinja is an extensible templating engine. Special placeholders in the template allow writing code similar to Python syntax. It is possible to inject arbitrary HTML attributes into the rendered HTML template, potentially leading to Cross-Site Scripting (XSS). The Jinja `xmlattr` filter can be abused ",
+     "Severity": "MEDIUM",
+     "CweIDs": [
+      "CWE-79"
+     ],
+     "VendorSeverity": {
+      "alma": 2,
+      "amazon": 2,
+      "azure": 2,
+      "cbl-mariner": 2,
+      "ghsa": 2,
+      "nvd": 2,
+      "oracle-oval": 2,
+      "photon": 2,
+      "redhat": 2,
+      "rocky": 2,
+      "ubuntu": 2
+     },
+     "CVSS": {
+      "ghsa": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
+       "V3Score": 5.4
+      },
+      "nvd": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+       "V3Score": 6.1
+      },
+      "redhat": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
+       "V3Score": 5.4
+      }
+     },
+     "References": [
+      "https://access.redhat.com/errata/RHSA-2024:2348",
+      "https://access.redhat.com/errata/RHSA-2024:3102",
+      "https://access.redhat.com/security/cve/CVE-2024-22195",
+      "https://bugzilla.redhat.com/2257854",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2257854",
+      "https://creativecommons.org/licenses/by/4.0/",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2024-22195",
+      "https://errata.almalinux.org/9/ALSA-2024-2348.html",
+      "https://errata.rockylinux.org/RLSA-2024:3102",
+      "https://github.com/pallets/jinja",
+      "https://github.com/pallets/jinja/commit/716795349a41d4983a9a4771f7d883c96ea17be7",
+      "https://github.com/pallets/jinja/releases/tag/3.1.3",
+      "https://github.com/pallets/jinja/security/advisories/GHSA-h5c8-rqwp-cp95",
+      "https://linux.oracle.com/cve/CVE-2024-22195.html",
+      "https://linux.oracle.com/errata/ELSA-2024-3102.html",
+      "https://lists.debian.org/debian-lts-announce/2024/01/msg00010.html",
+      "https://lists.debian.org/debian-lts-announce/2024/12/msg00009.html",
+      "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/5XCWZD464AJJJUBOO7CMPXQ4ROBC6JX2",
+      "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/5XCWZD464AJJJUBOO7CMPXQ4ROBC6JX2/",
+      "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/DELCVUUYX75I5K4Q5WMJG4MUZJA6VAIP",
+      "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/DELCVUUYX75I5K4Q5WMJG4MUZJA6VAIP/",
+      "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/O7YWRBX6JQCWC2XXCTZ55C7DPMGICCN3",
+      "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/O7YWRBX6JQCWC2XXCTZ55C7DPMGICCN3/",
+      "https://nvd.nist.gov/vuln/detail/CVE-2024-22195",
+      "https://ubuntu.com/security/notices/USN-6599-1",
+      "https://www.cve.org/CVERecord?id=CVE-2024-22195"
+     ],
+     "PublishedDate": "2024-01-11T03:15:11.2Z",
+     "LastModifiedDate": "2026-06-17T07:10:54.907Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2024-34064",
+     "VendorIDs": [
+      "GHSA-h75v-3vvj-5mfj"
+     ],
+     "PkgName": "Jinja2",
+     "PkgPath": "usr/local/lib/python3.8/site-packages/Jinja2-3.1.2.dist-info/METADATA",
+     "PkgIdentifier": {
+      "PURL": "pkg:pypi/jinja2@3.1.2",
+      "UID": "6fc8626b3021536f"
+     },
+     "InstalledVersion": "3.1.2",
+     "FixedVersion": "3.1.4",
+     "Status": "fixed",
+     "SeveritySource": "ghsa",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-34064",
+     "DataSource": {
+      "ID": "ghsa",
+      "Name": "GitHub Security Advisory pip",
+      "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Apip"
+     },
+     "Fingerprint": "sha256:f59279d82542d283a758d9ccab45660dbccc071199be90ec7472f7d848b68477",
+     "Title": "jinja2: accepts keys containing non-attribute characters",
+     "Description": "Jinja is an extensible templating engine. The `xmlattr` filter in affected versions of Jinja accepts keys containing non-attribute characters. XML/HTML attributes cannot contain spaces, `/`, `>`, or `=`, as each would then be interpreted as starting a separate attribute. If an application accepts ke",
+     "Severity": "MEDIUM",
+     "CweIDs": [
+      "CWE-79"
+     ],
+     "VendorSeverity": {
+      "alma": 2,
+      "amazon": 2,
+      "azure": 2,
+      "cbl-mariner": 2,
+      "ghsa": 2,
+      "oracle-oval": 2,
+      "photon": 2,
+      "redhat": 2,
+      "rocky": 2,
+      "ubuntu": 2
+     },
+     "CVSS": {
+      "ghsa": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
+       "V3Score": 5.4
+      },
+      "redhat": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
+       "V3Score": 5.4
+      }
+     },
+     "References": [
+      "https://access.redhat.com/errata/RHSA-2024:9150",
+      "https://access.redhat.com/security/cve/CVE-2024-34064",
+      "https://bugzilla.redhat.com/2279476",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2279476",
+      "https://creativecommons.org/licenses/by/4.0/",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2024-34064",
+      "https://errata.almalinux.org/9/ALSA-2024-9150.html",
+      "https://errata.rockylinux.org/RLSA-2024:9150",
+      "https://github.com/pallets/jinja",
+      "https://github.com/pallets/jinja/commit/0668239dc6b44ef38e7a6c9f91f312fd4ca581cb",
+      "https://github.com/pallets/jinja/security/advisories/GHSA-h75v-3vvj-5mfj",
+      "https://linux.oracle.com/cve/CVE-2024-34064.html",
+      "https://linux.oracle.com/errata/ELSA-2024-9150.html",
+      "https://lists.debian.org/debian-lts-announce/2024/12/msg00009.html",
+      "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/567XIGSZMABG6TSMYWD7MIYNJSUQQRUC",
+      "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/567XIGSZMABG6TSMYWD7MIYNJSUQQRUC/",
+      "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/GCLF44KY43BSVMTE6S53B4V5WP3FRRSE",
+      "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/GCLF44KY43BSVMTE6S53B4V5WP3FRRSE/",
+      "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/SSCBHIL6BYKR5NRCBXP4XMP2CEEKGFVS",
+      "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/SSCBHIL6BYKR5NRCBXP4XMP2CEEKGFVS/",
+      "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/ZALNWE3TXPPHVPSI3AZ5CTMSTAVN5UMS",
+      "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/ZALNWE3TXPPHVPSI3AZ5CTMSTAVN5UMS/",
+      "https://nvd.nist.gov/vuln/detail/CVE-2024-34064",
+      "https://ubuntu.com/security/notices/USN-6787-1",
+      "https://www.cve.org/CVERecord?id=CVE-2024-34064"
+     ],
+     "PublishedDate": "2024-05-06T15:15:23.803Z",
+     "LastModifiedDate": "2026-06-17T07:32:50.2Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2024-56201",
+     "VendorIDs": [
+      "GHSA-gmj6-6f8f-6699"
+     ],
+     "PkgName": "Jinja2",
+     "PkgPath": "usr/local/lib/python3.8/site-packages/Jinja2-3.1.2.dist-info/METADATA",
+     "PkgIdentifier": {
+      "PURL": "pkg:pypi/jinja2@3.1.2",
+      "UID": "6fc8626b3021536f"
+     },
+     "InstalledVersion": "3.1.2",
+     "FixedVersion": "3.1.5",
+     "Status": "fixed",
+     "SeveritySource": "ghsa",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-56201",
+     "DataSource": {
+      "ID": "ghsa",
+      "Name": "GitHub Security Advisory pip",
+      "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Apip"
+     },
+     "Fingerprint": "sha256:3b50d0faa6c8a853b82dd66384a4031e174bd0452a1f653bfc18cf463ce3aab2",
+     "Title": "jinja2: Jinja has a sandbox breakout through malicious filenames",
+     "Description": "Jinja is an extensible templating engine. In versions on the 3.x branch prior to 3.1.5, a bug in the Jinja compiler allows an attacker that controls both the content and filename of a template to execute arbitrary Python code, regardless of if Jinja's sandbox is used. To exploit the vulnerability, a",
+     "Severity": "MEDIUM",
+     "CweIDs": [
+      "CWE-150"
+     ],
+     "VendorSeverity": {
+      "alma": 3,
+      "amazon": 3,
+      "azure": 2,
+      "cbl-mariner": 2,
+      "ghsa": 2,
+      "nvd": 3,
+      "oracle-oval": 3,
+      "photon": 3,
+      "redhat": 3,
+      "rocky": 3,
+      "ubuntu": 2
+     },
+     "CVSS": {
+      "ghsa": {
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+       "V40Vector": "CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+       "V3Score": 8.8,
+       "V40Score": 5.4
+      },
+      "nvd": {
+       "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+       "V3Score": 8.8
+      },
+      "redhat": {
+       "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:R/S:U/C:H/I:H/A:H",
+       "V3Score": 7.3
+      }
+     },
+     "References": [
+      "https://access.redhat.com/errata/RHSA-2025:0308",
+      "https://access.redhat.com/security/cve/CVE-2024-56201",
+      "https://creativecommons.org/licenses/by/4.0/",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2024-56201",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2024-56326",
+      "https://errata.almalinux.org/9/ALSA-2025-0308.html",
+      "https://errata.rockylinux.org/RLSA-2025:0308",
+      "https://github.com/pallets/jinja",
+      "https://github.com/pallets/jinja/commit/767b23617628419ae3709ccfb02f9602ae9fe51f",
+      "https://github.com/pallets/jinja/issues/1792",
+      "https://github.com/pallets/jinja/releases/tag/3.1.5",
+      "https://github.com/pallets/jinja/security/advisories/GHSA-gmj6-6f8f-6699",
+      "https://linux.oracle.com/cve/CVE-2024-56201.html",
+      "https://linux.oracle.com/errata/ELSA-2025-0308.html",
+      "https://nvd.nist.gov/vuln/detail/CVE-2024-56201",
+      "https://ubuntu.com/security/notices/USN-7244-1",
+      "https://ubuntu.com/security/notices/USN-7343-1",
+      "https://www.cve.org/CVERecord?id=CVE-2024-56201"
+     ],
+     "PublishedDate": "2024-12-23T16:15:07.41Z",
+     "LastModifiedDate": "2026-06-17T08:11:50.353Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2024-56326",
+     "VendorIDs": [
+      "GHSA-q2x7-8rv6-6q7h"
+     ],
+     "PkgName": "Jinja2",
+     "PkgPath": "usr/local/lib/python3.8/site-packages/Jinja2-3.1.2.dist-info/METADATA",
+     "PkgIdentifier": {
+      "PURL": "pkg:pypi/jinja2@3.1.2",
+      "UID": "6fc8626b3021536f"
+     },
+     "InstalledVersion": "3.1.2",
+     "FixedVersion": "3.1.5",
+     "Status": "fixed",
+     "SeveritySource": "ghsa",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-56326",
+     "DataSource": {
+      "ID": "ghsa",
+      "Name": "GitHub Security Advisory pip",
+      "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Apip"
+     },
+     "Fingerprint": "sha256:f33a2a277db94f4b93631dd2d76537fc3e5bc09c5754424292d64f0a65354e6d",
+     "Title": "jinja2: Jinja has a sandbox breakout through indirect reference to format method",
+     "Description": "Jinja is an extensible templating engine. Prior to 3.1.5, An oversight in how the Jinja sandboxed environment detects calls to str.format allows an attacker that controls the content of a template to execute arbitrary Python code. To exploit the vulnerability, an attacker needs to control the conten",
+     "Severity": "MEDIUM",
+     "CweIDs": [
+      "CWE-693",
+      "CWE-1336"
+     ],
+     "VendorSeverity": {
+      "alma": 3,
+      "amazon": 3,
+      "azure": 2,
+      "cbl-mariner": 2,
+      "ghsa": 2,
+      "oracle-oval": 2,
+      "photon": 3,
+      "redhat": 2,
+      "rocky": 3,
+      "ubuntu": 2
+     },
+     "CVSS": {
+      "ghsa": {
+       "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+       "V40Vector": "CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+       "V3Score": 7.8,
+       "V40Score": 5.4
+      },
+      "redhat": {
+       "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:H/I:H/A:H",
+       "V3Score": 6.3
+      }
+     },
+     "References": [
+      "https://access.redhat.com/errata/RHSA-2025:0667",
+      "https://access.redhat.com/security/cve/CVE-2024-56326",
+      "https://bugzilla.redhat.com/2333856",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2333856",
+      "https://creativecommons.org/licenses/by/4.0/",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2024-56326",
+      "https://errata.almalinux.org/9/ALSA-2025-0667.html",
+      "https://errata.rockylinux.org/RLSA-2025:0667",
+      "https://github.com/pallets/jinja",
+      "https://github.com/pallets/jinja/commit/48b0687e05a5466a91cd5812d604fa37ad0943b4",
+      "https://github.com/pallets/jinja/releases/tag/3.1.5",
+      "https://github.com/pallets/jinja/security/advisories/GHSA-q2x7-8rv6-6q7h",
+      "https://linux.oracle.com/cve/CVE-2024-56326.html",
+      "https://linux.oracle.com/errata/ELSA-2025-1250.html",
+      "https://lists.debian.org/debian-lts-announce/2025/04/msg00022.html",
+      "https://nvd.nist.gov/vuln/detail/CVE-2024-56326",
+      "https://ubuntu.com/security/notices/USN-7244-1",
+      "https://ubuntu.com/security/notices/USN-7343-1",
+      "https://www.cve.org/CVERecord?id=CVE-2024-56326"
+     ],
+     "PublishedDate": "2024-12-23T16:15:07.59Z",
+     "LastModifiedDate": "2026-06-17T08:12:03.003Z"
+    }
+   ]
+  }
+ ]
+}

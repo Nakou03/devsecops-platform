@@ -1,0 +1,25 @@
+[
+ {
+  "RuleID": "demo-fake-token",
+  "Description": "Jeton factice de démonstration (DEMO_ + 32 caractères)",
+  "StartLine": 18,
+  "EndLine": 18,
+  "StartColumn": 15,
+  "EndColumn": 51,
+  "Match": "REDACTED",
+  "Secret": "REDACTED",
+  "File": "app/app.py",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 5.0472913,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [
+   "demo",
+   "token"
+  ],
+  "Fingerprint": "app/app.py:demo-fake-token:18"
+ }
+]

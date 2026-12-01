@@ -1,0 +1,6 @@
+# Remplace la liste par défaut de Semgrep : on garde l'essentiel et on exclut
+# les cas de test volontairement vulnérables des règles personnalisées.
+:include .gitignore
+.git/
+rules/semgrep/*.py
+tests/fixtures/

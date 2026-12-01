@@ -1,0 +1,26 @@
+# La plateforme s'applique ses propres contrôles (dogfooding).
+name: self-scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: self-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  devsecops:
+    uses: ./.github/workflows/security-scan.yml
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    with:
+      platform-repository: ${{ github.repository }}
+      platform-ref: ${{ github.sha }}
+      scan-image: false

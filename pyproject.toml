@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "secgate"
+version = "0.1.0"
+description = "Normalisation des rapports de scanners de sécurité et porte de décision CI"
+requires-python = ">=3.11"
+dependencies = []  # volontairement aucune : surface de chaîne d'approvisionnement minimale
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.6"]  # versions exactes : CI reproductible
+
+[project.scripts]
+secgate = "secgate.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["secgate*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = ["S101"]  # assert autorisé dans les tests
+
+[tool.ruff.lint.per-file-ignores]
+"rules/semgrep/*.py" = ["ALL"]  # cas de test volontairement vulnérables

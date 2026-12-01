@@ -1,0 +1,85 @@
+# Architecture et choix techniques
+
+## Séparation des responsabilités
+
+| Couche | Rôle | Implémentation |
+|---|---|---|
+| Exécution | lancer les scanners de façon reproductible | `scripts/scan.sh`, conteneurs épinglés |
+| Orchestration CI | déclencher, paralléliser, transmettre les rapports | workflow réutilisable GitHub Actions |
+| Normalisation | convertir chaque rapport vers le modèle commun | `secgate/parsers/` |
+| Décision | appliquer politique et exceptions | `secgate/policy.py` |
+| Restitution | résumé, annotations, JSON, onglet Security | `secgate/report.py`, SARIF |
+
+Les scanners sont des outils externes. La valeur de la plateforme est dans
+l'orchestration, le modèle commun, la décision et la restitution.
+
+## Décisions
+
+**Un seul script pour la CI et le local.** Le workflow appelle `scan.sh` au lieu de
+réécrire les commandes. Une démonstration sans GitHub produit donc exactement le même
+résultat, et un bug corrigé l'est partout.
+
+**Scanners dans des conteneurs épinglés par digest.** Un tag (`:latest`, `:0.76.2`)
+peut être republié, un digest non. L'attaque de la chaîne d'approvisionnement de
+`trivy-action` en mars 2026 montre que les outils de sécurité sont eux-mêmes des
+cibles. Les actions GitHub sont épinglées par SHA de commit pour la même raison.
+
+**secgate sans dépendance externe.** La porte de décision tourne avec la bibliothèque
+standard de Python (TOML via `tomllib`). Rien à installer en CI, donc rien à
+compromettre.
+
+**Fail-closed.** Un scanner qui plante, un rapport illisible ou une politique invalide
+font échouer la porte (code 2). Un contrôle de sécurité qui échoue silencieusement
+en « succès » serait pire que pas de contrôle.
+
+**Empreintes stables.** Chaque constat reçoit une empreinte (SHA-256 tronqué) calculée
+à partir d'éléments qui ne changent pas d'un scan à l'autre :
+
+| Outil | Éléments de l'empreinte |
+|---|---|
+| Semgrep | règle, fichier, **contenu normalisé** de la ligne (pas son numéro) |
+| Trivy fs | fichier de dépendances, paquet, version, identifiant de vulnérabilité |
+| Trivy image | couche de paquets (ex. `os-pkgs/debian`), paquet, version, vulnérabilité, **sans le tag de l'image** |
+| Gitleaks | règle, fichier, commit |
+
+Ajouter des lignes au-dessus d'un constat ou reconstruire l'image avec un autre tag
+ne le fait pas passer pour « nouveau ». C'est indispensable pour comparer deux scans
+(nouveaux constats, corrigés, persistants) et pour cibler une exception précise.
+Semgrep ne fournit plus d'empreinte sans compte connecté, d'où ce calcul maison.
+
+**Ne bloquer que ce qui est actionnable.** Les CVE critiques ne bloquent que si un
+correctif existe. Une image Debian à jour contient presque toujours des CVE sans
+correctif : les bloquer rendrait le pipeline toujours rouge, et l'équipe finirait par
+ignorer l'outil.
+
+**Secrets : analyse incrémentale.** Sur une pull request, Gitleaks analyse les
+commits de la PR ; sur un push, la plage `avant..après`. Sinon, il analyse tout
+l'historique : nouvelle branche, force-push ou déclenchement manuel. Supprimer un
+secret dans un nouveau commit ne l'efface pas de l'historique : il doit être
+**révoqué**. L'analyse complète manuelle le rappelle.
+
+**Données personnelles.** Le rapport Gitleaks est produit avec `--redact`, et secgate
+ne conserve ni le secret, ni l'auteur, ni son e-mail.
+
+**Permissions minimales.** Tous les jobs sont en lecture seule. Seul le job de
+publication SARIF a `security-events: write`. Aucune expression `${{ }}` n'est
+interpolée dans un script : tout passe par des variables d'environnement, contre
+l'injection via un nom de branche ou un titre de PR.
+
+## Limites connues
+
+- Le ruleset Semgrep `p/default` est téléchargé à chaque analyse : il peut évoluer
+  entre deux exécutions. Les règles maison, elles, sont versionnées.
+- Plusieurs règles Semgrep peuvent signaler le même problème, par exemple 5 règles
+  sur une injection SQL. Le regroupement par emplacement et CWE est prévu dans le
+  backend.
+- La base de vulnérabilités Trivy est téléchargée à chaque job en CI (pas de cache).
+- Les outils automatisés ont des faux positifs et des faux négatifs : la plateforme
+  aide à décider, elle ne garantit pas l'absence de vulnérabilités.
+
+## Suite
+
+1. IaC avec Checkov (catégorie `iac` déjà prévue dans le modèle et la politique).
+2. Backend FastAPI + PostgreSQL ingérant `secgate.json` : historique, comparaison
+   de scans par empreinte.
+3. Tableau de bord React.

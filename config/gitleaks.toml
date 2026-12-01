@@ -1,0 +1,21 @@
+# Configuration Gitleaks de la plateforme DevSecOps.
+# Elle étend les règles officielles et ajoute des règles propres au projet.
+title = "devsecops-platform"
+
+[extend]
+useDefault = true
+
+# Jeton factice utilisé par le dépôt de démonstration.
+# Permet un cas de test "secret commité" sans jamais manipuler de vrai secret,
+# et sans déclencher le push protection de GitHub.
+[[rules]]
+id = "demo-fake-token"
+description = "Jeton factice de démonstration (DEMO_ + 32 caractères)"
+regex = '''DEMO_[A-Z0-9]{32}'''
+keywords = ["demo_"]
+tags = ["demo", "token"]
+
+# Les fixtures de tests contiennent des rapports de scanners, pas des secrets.
+[[allowlists]]
+description = "Fixtures de tests de la plateforme"
+paths = ['''(^|/)tests/fixtures/''']

@@ -1,0 +1,48 @@
+# Politique de sécurité par défaut de la plateforme (policy-as-code).
+#
+# Chaque règle s'applique aux constats qui remplissent TOUTES ses conditions :
+#   min_severity    INFO | LOW | MEDIUM | HIGH | CRITICAL (inclus)
+#   categories      sast | sca | secret | image | iac (vide = toutes)
+#   fix_available   true = seulement s'il existe une version corrigée
+#   min_confidence  LOW | MEDIUM | HIGH (pour les outils qui la fournissent)
+# Si plusieurs règles correspondent, l'action la plus forte l'emporte (block > warn).
+# Un dépôt peut fournir sa propre politique (entrée `policy-file` du workflow).
+version = 1
+
+# Durée maximale d'une exception, pour forcer leur réexamen.
+max_exception_days = 90
+
+[[rules]]
+id = "block-secrets"
+description = "Tout secret détecté bloque : il doit être révoqué puis retiré."
+action = "block"
+categories = ["secret"]
+
+[[rules]]
+id = "block-critical-fixable"
+description = "Vulnérabilité critique dans une dépendance ou l'image, alors qu'un correctif existe."
+action = "block"
+min_severity = "CRITICAL"
+categories = ["sca", "image"]
+fix_available = true
+
+[[rules]]
+id = "block-sast-high-confidence"
+description = "Faille de code de sévérité élevée détectée avec une confiance élevée."
+action = "block"
+min_severity = "HIGH"
+categories = ["sast"]
+min_confidence = "HIGH"
+
+[[rules]]
+id = "warn-high"
+description = "Toute sévérité élevée ou critique non bloquante est signalée."
+action = "warn"
+min_severity = "HIGH"
+
+[[rules]]
+id = "warn-iac"
+description = "Mauvaise configuration d'infrastructure à corriger."
+action = "warn"
+min_severity = "MEDIUM"
+categories = ["iac"]

@@ -1,0 +1,146 @@
+# Plateforme DevSecOps
+
+Contrôles de sécurité automatisés à chaque push et pull request : analyse du code
+(SAST), des dépendances (SCA), des secrets et des images Docker. Les résultats de
+tous les scanners sont **normalisés dans un modèle commun**, puis une **politique
+versionnée** décide si le pipeline passe, avertit ou échoue.
+
+> Projet HUB Epitech. Bloc 1 : intégration CI/CD et 4 familles de contrôles.
+> Suite prévue : IaC (Checkov), backend FastAPI + PostgreSQL, tableau de bord.
+
+## Fonctionnement
+
+```mermaid
+flowchart LR
+    A[push / pull request] --> B[Workflow réutilisable]
+    B --> S1[SAST<br/>Semgrep]
+    B --> S2[SCA<br/>Trivy fs]
+    B --> S3[Secrets<br/>Gitleaks]
+    B --> S4[Image<br/>build + Trivy]
+    S1 & S2 & S3 & S4 -->|rapports JSON| G[secgate<br/>normalisation + politique]
+    S1 & S2 & S3 & S4 -->|SARIF| T[Onglet Security GitHub]
+    G -->|succès / avertissement / échec| D[Statut du pipeline<br/>+ résumé + annotations]
+    G -->|secgate.json| F[(futur backend)]
+```
+
+- Les **4 scanners tournent en parallèle**, dans des conteneurs épinglés par digest.
+- **secgate** (Python, aucune dépendance externe) convertit chaque rapport en
+  constats normalisés (outil, catégorie, règle, sévérité, fichier, ligne, paquet,
+  CVE, CWE, empreinte), applique la politique et les exceptions, puis rend la décision.
+- Le pipeline affiche un résumé, annote le code en ligne et conserve le résultat
+  normalisé (`secgate.json`), qui sera le format d'ingestion du backend.
+
+## Démarrage rapide en local
+
+Prérequis : Docker, Python 3.11 ou plus récent, Git.
+
+```bash
+scripts/scan.sh all ../demo-vulnerable-app /tmp/rapports
+```
+
+La commande lance exactement les mêmes analyses que la CI, puis affiche la décision.
+Code de sortie : `0` succès ou avertissement, `1` échec, `2` erreur.
+Un scanner seul : `scripts/scan.sh sast|sca|secrets|image <source> [rapports]`.
+
+## Intégrer un dépôt
+
+Ajouter `.github/workflows/security.yml` :
+
+```yaml
+name: security
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions: {}
+jobs:
+  devsecops:
+    uses: Nakou03/devsecops-platform/.github/workflows/security-scan.yml@main
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    with:
+      platform-ref: main
+```
+
+| Entrée | Défaut | Rôle |
+|---|---|---|
+| `platform-ref` | `main` | version de la plateforme, la même que dans `uses:` |
+| `scan-image` | `true` | construire et analyser l'image Docker |
+| `dockerfile` / `docker-context` | `Dockerfile` / `.` | build de l'image |
+| `upload-sarif` | `true` | publier dans l'onglet Security (gratuit sur un dépôt public) |
+
+Sortie `decision` : `pass`, `warn` ou `fail`.
+
+## Politique de sécurité
+
+La politique par défaut est dans [`config/policy.toml`](config/policy.toml). Un
+dépôt peut la remplacer par `.devsecops/policy.toml`.
+
+| Règle | Action | Condition |
+|---|---|---|
+| `block-secrets` | bloque | tout secret détecté |
+| `block-critical-fixable` | bloque | CVE critique dans une dépendance ou l'image **avec correctif disponible** |
+| `block-sast-high-confidence` | bloque | faille de code HIGH détectée avec une confiance HIGH |
+| `warn-high` | avertit | toute sévérité HIGH ou CRITICAL restante |
+| `warn-iac` | avertit | mauvaise configuration d'infrastructure |
+
+Si plusieurs règles correspondent, la plus stricte l'emporte. Ne bloquer que les
+CVE critiques **corrigeables** évite de bloquer une équipe qui ne peut rien faire.
+Le risque résiduel reste visible en avertissement.
+
+### Exceptions
+
+Un risque accepté se déclare dans `.devsecops/exceptions.toml` du dépôt analysé :
+
+```toml
+[[exceptions]]
+rule_id = "CVE-2020-14343"   # ou fingerprint = "..." (voir secgate.json)
+package = "PyYAML"
+justification = "yaml.load n'est jamais appelé sur une entrée externe"
+owner = "sacha.taupin"
+expires = 2026-12-31
+```
+
+La justification, le responsable et la date d'expiration sont **obligatoires**, avec
+au maximum 90 jours. Une exception expirée n'est plus appliquée et le pipeline le
+signale. Les exceptions appliquées apparaissent dans le résumé.
+
+## Normalisation des sévérités
+
+| Outil | Sévérité d'origine | Sévérité interne |
+|---|---|---|
+| Semgrep | ERROR / WARNING / INFO | HIGH / MEDIUM / LOW |
+| Trivy | CRITICAL … LOW | identique, sauf UNKNOWN → MEDIUM (prudence) |
+| Gitleaks | aucune | CRITICAL (un secret exposé est exploitable immédiatement) |
+
+Les règles Semgrep portant sur Dockerfile, Terraform ou Kubernetes sont classées
+`iac`, pas `sast`.
+
+## Structure
+
+```
+secgate/            moteur : modèle, parseurs, politique, restitution, CLI
+  parsers/          un module par scanner (semgrep, trivy, gitleaks)
+config/             politique par défaut, configuration Gitleaks
+rules/semgrep/      règles Semgrep maison et leurs tests (semgrep --test)
+scripts/scan.sh     lancement des scanners, identique en CI et en local
+tests/              tests pytest sur de vrais rapports de scanners
+.github/workflows/  workflow réutilisable, CI de la plateforme, auto-analyse
+docs/               architecture et maintenance
+```
+
+## Qualité
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
+.venv/bin/pytest --cov=secgate      # 50 tests, couverture ~96 %
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
+```
+
+La CI de la plateforme exécute aussi les tests des règles Semgrep et shellcheck.
+La plateforme s'analyse elle-même avec son propre workflow (`self-scan.yml`).
+
+Voir [docs/architecture.md](docs/architecture.md) pour les choix techniques et
+[docs/maintenance.md](docs/maintenance.md) pour mettre à jour les versions épinglées.

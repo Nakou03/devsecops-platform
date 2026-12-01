@@ -1,0 +1,135 @@
+"""Restitution : JSON (pour le futur backend), Markdown (résumé CI), annotations GitHub."""
+
+from __future__ import annotations
+
+import datetime as dt
+from collections import Counter
+from typing import Any
+
+from . import __version__
+from .models import Severity
+from .policy import Action, Decision, Evaluation, FindingResult
+
+ICONS = {Decision.PASS: "✅", Decision.WARN: "⚠️", Decision.FAIL: "❌"}
+LABELS = {Decision.PASS: "SUCCÈS", Decision.WARN: "AVERTISSEMENT", Decision.FAIL: "ÉCHEC"}
+SEVERITIES = list(reversed(Severity))  # CRITICAL -> INFO
+
+
+def _location(f) -> str:
+    if f.package:
+        return f"{f.package} {f.installed_version or ''}".strip()
+    if f.file:
+        return f"{f.file}:{f.line}" if f.line else f.file
+    return "-"
+
+
+def to_json(ev: Evaluation, context: dict[str, Any]) -> dict[str, Any]:
+    def item(r: FindingResult) -> dict[str, Any]:
+        d = r.finding.to_dict()
+        d["action"] = r.action.name.lower()
+        d["matched_rules"] = r.matched_rules
+        d["exception"] = (
+            None
+            if r.exception is None
+            else {
+                "owner": r.exception.owner,
+                "justification": r.exception.justification,
+                "expires": r.exception.expires.isoformat(),
+                "ticket": r.exception.ticket,
+            }
+        )
+        return d
+
+    return {
+        "schema_version": 1,
+        "generator": f"secgate {__version__}",
+        "generated_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
+        "context": context,
+        "decision": ev.decision.value,
+        "summary": {
+            "total": len(ev.results),
+            "blocking": len(ev.by_action(Action.BLOCK)),
+            "warning": len(ev.by_action(Action.WARN)),
+            "accepted": len(ev.accepted),
+            "by_severity": dict(Counter(r.finding.severity.name for r in ev.results)),
+            "by_tool": dict(Counter(r.finding.tool for r in ev.results)),
+        },
+        "expired_exceptions": [e.describe() for e in ev.expired_exceptions],
+        "unused_exceptions": [e.describe() for e in ev.unused_exceptions],
+        "findings": [item(r) for r in ev.results],
+    }
+
+
+def _table(results: list[FindingResult], limit: int) -> list[str]:
+    # Les plus graves d'abord ; à sévérité égale, ceux qu'on peut corriger tout de suite.
+    rows = sorted(results, key=lambda r: (-r.finding.severity, not r.finding.fix_available))
+    lines = [
+        "| Sévérité | Outil | Règle | Emplacement | Règle de politique |",
+        "|---|---|---|---|---|",
+    ]
+    for r in rows[:limit]:
+        f = r.finding
+        title = f.title.replace("|", "\\|")[:80]
+        lines.append(
+            f"| {f.severity.name} | {f.tool} | `{f.rule_id}`<br>{title} "
+            f"| `{_location(f)}` | {', '.join(r.matched_rules)} |"
+        )
+    if len(rows) > limit:
+        lines.append(f"\n… et {len(rows) - limit} autre(s), voir le rapport JSON.")
+    return lines
+
+
+def to_markdown(ev: Evaluation, limit: int = 25) -> str:
+    out = [f"## {ICONS[ev.decision]} DevSecOps : {LABELS[ev.decision]}", ""]
+
+    tools = sorted({r.finding.tool for r in ev.results})
+    out += ["| Outil | " + " | ".join(s.name for s in SEVERITIES) + " |", "|---|" + "---|" * len(SEVERITIES)]
+    for tool in tools:
+        c = Counter(r.finding.severity for r in ev.results if r.finding.tool == tool)
+        out.append(f"| {tool} | " + " | ".join(str(c.get(s, 0)) for s in SEVERITIES) + " |")
+    if not tools:
+        out.append("| (aucun constat) |" + " |" * len(SEVERITIES))
+
+    blocking, warning = ev.by_action(Action.BLOCK), ev.by_action(Action.WARN)
+    out += [
+        "",
+        f"**{len(blocking)}** bloquant(s), **{len(warning)}** avertissement(s), "
+        f"**{len(ev.accepted)}** accepté(s) par exception, sur {len(ev.results)} constat(s).",
+    ]
+
+    if blocking:
+        out += ["", "### Constats bloquants", ""] + _table(blocking, limit)
+    if warning:
+        out += ["", "<details><summary>Avertissements</summary>", ""]
+        out += _table(warning, limit) + ["", "</details>"]
+    if ev.accepted:
+        out += ["", "### Exceptions appliquées", ""]
+        out += [
+            f"- `{r.finding.rule_id}` ({_location(r.finding)}) : {r.exception.justification} "
+            f"(responsable : {r.exception.owner}, expire le {r.exception.expires})"
+            for r in ev.accepted
+        ]
+    if ev.expired_exceptions:
+        out += ["", "### ⚠️ Exceptions expirées (à revoir)", ""]
+        out += [f"- {e.describe()}" for e in ev.expired_exceptions]
+    return "\n".join(out) + "\n"
+
+
+def _escape(value: str) -> str:
+    return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def github_annotations(ev: Evaluation, limit: int = 50) -> list[str]:
+    """Commandes de workflow GitHub affichant les constats directement sur le code."""
+    lines = []
+    for r in (ev.by_action(Action.BLOCK) + ev.by_action(Action.WARN))[:limit]:
+        f = r.finding
+        level = "error" if r.action is Action.BLOCK else "warning"
+        props = [f"title={_escape(f'{f.tool}: {f.rule_id}').replace(',', '%2C').replace(':', '%3A')}"]
+        if f.file and not f.package:
+            props.insert(0, f"file={f.file}")
+            if f.line:
+                props.insert(1, f"line={f.line}")
+        msg = f"[{f.severity.name}] {f.title} ({_location(f)})"
+        lines.append(f"::{level} {','.join(props)}::{_escape(msg)}")
+    return lines
