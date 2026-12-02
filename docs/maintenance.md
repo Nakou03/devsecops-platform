@@ -23,6 +23,38 @@ Ajouter ou modifier la ligne du contrôle dans `config/checkov-severity.toml`
 dans le rapport `checkov.json` ou dans la documentation de Checkov. Lancer `pytest` :
 la table est validée par les tests.
 
+## Mettre à jour une dépendance de l'API
+
+Modifier la version dans `backend/pyproject.toml` (publiée depuis au moins deux
+semaines), puis régénérer le verrou avec ses empreintes, dans la même version de
+Python que l'image :
+
+```bash
+cd backend
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/w" -w /w python:3.13-slim \
+  sh -c 'python -m venv /tmp/v && /tmp/v/bin/pip install -q pip-tools==7.7.0 &&
+         /tmp/v/bin/pip-compile -q --generate-hashes --strip-extras --no-header \
+           --output-file requirements.lock pyproject.toml'
+```
+
+La CI vérifie que le verrou correspond à `pyproject.toml`.
+
+## Faire évoluer le schéma de la base
+
+Modifier `backend/app/models.py`, puis générer et relire la migration :
+
+```bash
+cd backend && DEVSECOPS_DATABASE_URL=postgresql+psycopg://... .venv/bin/alembic revision --autogenerate -m "..."
+```
+
+Elle est appliquée par le service `migrate` au prochain `docker compose up`.
+
+## Sauvegarder la base
+
+```bash
+docker compose exec -T db pg_dump -U devsecops_owner -Fc devsecops > devsecops.dump
+```
+
 ## Mettre à jour une action GitHub
 
 ```bash
@@ -50,4 +82,7 @@ l'épinglage par SHA.
 | Job `décision` rouge avec « Au moins un scanner a échoué » | fail-closed : corriger le scanner en erreur |
 | Étape « onglet Security » en erreur, pipeline vert | dépôt privé sans GitHub Advanced Security : sans effet sur la décision |
 | `dubious ownership` avec Gitleaks en local | le dépôt n'appartient pas à l'utilisateur courant |
+| API : `401 jeton invalide` | jeton révoqué, mal copié, ou d'une autre instance (`list-tokens`) |
+| API : `403` à l'envoi | jeton `read` utilisé pour envoyer : créer un jeton `ingest` |
+| `migrate` échoue au démarrage | `.env` modifié après la création du volume : les mots de passe ne correspondent plus |
 | Un secret supprimé est encore signalé | analyse de tout l'historique : révoquer le secret, puis l'ajouter en exception ou réécrire l'historique |

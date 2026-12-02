@@ -31,3 +31,4 @@ ignore = ["S101"]  # assert autorisé dans les tests
 
 [tool.ruff.lint.per-file-ignores]
 "rules/semgrep/*.py" = ["ALL"]  # cas de test volontairement vulnérables
+"tests/*" = ["S603", "S607"]  # git lancé par les tests, arguments fixes

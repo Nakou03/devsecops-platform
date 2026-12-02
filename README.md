@@ -7,7 +7,8 @@ tous les scanners sont **normalisés dans un modèle commun**, puis une **politi
 versionnée** décide si le pipeline passe, avertit ou échoue.
 
 > Projet HUB Epitech. Blocs 1 et 2 : intégration CI/CD et les 5 familles de contrôles.
-> Suite prévue : backend FastAPI + PostgreSQL, tableau de bord.
+> Bloc 3 : API FastAPI + PostgreSQL (historique, comparaison de scans).
+> Suite prévue : tableau de bord React.
 
 ## Fonctionnement
 
@@ -22,7 +23,7 @@ flowchart LR
     S1 & S2 & S3 & S5 & S4 -->|rapports JSON| G[secgate<br/>normalisation + politique]
     S1 & S2 & S3 & S5 & S4 -->|SARIF| T[Onglet Security GitHub]
     G -->|succès / avertissement / échec| D[Statut du pipeline<br/>+ résumé + annotations]
-    G -->|secgate.json| F[(futur backend)]
+    G -->|secgate.json| F[API FastAPI] --> P[(PostgreSQL)]
 ```
 
 - Les **5 scanners tournent en parallèle**, dans des conteneurs épinglés par digest.
@@ -30,7 +31,10 @@ flowchart LR
   constats normalisés (outil, catégorie, règle, sévérité, fichier, ligne, paquet,
   CVE, CWE, empreinte), applique la politique et les exceptions, puis rend la décision.
 - Le pipeline affiche un résumé, annote le code en ligne et conserve le résultat
-  normalisé (`secgate.json`), qui sera le format d'ingestion du backend.
+  normalisé (`secgate.json`).
+- L'**API** enregistre chaque `secgate.json` et compare les scans par empreinte :
+  constats **nouveaux**, **corrigés** et **persistants**, ancienneté de chaque
+  constat, évolution par branche. Voir [docs/api.md](docs/api.md).
 
 ## Démarrage rapide en local
 
@@ -43,6 +47,25 @@ scripts/scan.sh all ../demo-vulnerable-app /tmp/rapports
 La commande lance exactement les mêmes analyses que la CI, puis affiche la décision.
 Code de sortie : `0` succès ou avertissement, `1` échec, `2` erreur.
 Un scanner seul : `scripts/scan.sh sast|sca|secrets|iac|image <source> [rapports]`.
+
+## API et historique
+
+```bash
+scripts/init-env.sh                 # .env avec des mots de passe aléatoires (une fois)
+docker compose up -d --build        # PostgreSQL, migrations, API sur http://localhost:8000
+
+# Jeton d'envoi pour un projet (affiché une seule fois)
+docker compose exec api python -m app.admin create-token \
+  --scope ingest --project Nakou03/devsecops-demo-app --label local
+
+export DEVSECOPS_API_URL=http://localhost:8000 SECGATE_API_TOKEN=dso_...
+scripts/scan.sh all ../demo-vulnerable-app /tmp/rapports   # analyse, décision, puis envoi
+```
+
+Avec `DEVSECOPS_API_URL` définie, `scan.sh all` envoie le résultat à l'API, même
+quand la porte échoue. `secgate upload` envoie un `secgate.json` existant, par
+exemple l'artefact `secgate-result` d'un run GitHub. La documentation interactive
+est sur http://localhost:8000/docs (activée par `init-env.sh`, désactivée par défaut).
 
 ## Intégrer un dépôt
 
@@ -125,11 +148,14 @@ Les règles Semgrep portant sur Dockerfile, Terraform ou Kubernetes sont classé
 ## Structure
 
 ```
-secgate/            moteur : modèle, parseurs, politique, restitution, CLI
+secgate/            moteur : modèle, parseurs, politique, restitution, envoi, CLI
   parsers/          un module par scanner (semgrep, trivy, gitleaks, checkov)
 config/             politique par défaut, sévérités Checkov, configuration Gitleaks
 rules/semgrep/      règles Semgrep maison et leurs tests (semgrep --test)
 scripts/scan.sh     lancement des scanners, identique en CI et en local
+backend/            API FastAPI : modèle SQL, migrations Alembic, tests sur PostgreSQL
+deploy/postgres/    initialisation de la base (rôle de l'API à droits restreints)
+compose.yaml        plateforme complète en local
 tests/              tests pytest sur de vrais rapports de scanners
 .github/workflows/  workflow réutilisable, CI de la plateforme, auto-analyse
 docs/               architecture et maintenance
@@ -139,12 +165,17 @@ docs/               architecture et maintenance
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
-.venv/bin/pytest --cov=secgate      # 65 tests, couverture ~97 %
+.venv/bin/pytest --cov=secgate      # 79 tests, couverture ~97 %
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
+
+L'API se teste sur un vrai PostgreSQL (voir `backend/tests/conftest.py`) : 45 tests,
+couverture ~98 %. Ils utilisent le vrai secgate pour produire les rapports : si le
+format de sortie change sans que l'API suive, les tests échouent.
 
 La CI de la plateforme exécute aussi les tests des règles Semgrep et shellcheck.
 La plateforme s'analyse elle-même avec son propre workflow (`self-scan.yml`).
 
 Voir [docs/architecture.md](docs/architecture.md) pour les choix techniques et
-[docs/maintenance.md](docs/maintenance.md) pour mettre à jour les versions épinglées.
+[docs/maintenance.md](docs/maintenance.md) pour mettre à jour les versions épinglées,
+[docs/api.md](docs/api.md) pour l'API.

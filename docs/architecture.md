@@ -9,6 +9,7 @@
 | Normalisation | convertir chaque rapport vers le modèle commun | `secgate/parsers/` |
 | Décision | appliquer politique et exceptions | `secgate/policy.py` |
 | Restitution | résumé, annotations, JSON, onglet Security | `secgate/report.py`, SARIF |
+| Historique | stocker, comparer, suivre l'évolution | `backend/` (FastAPI, PostgreSQL), voir [api.md](api.md) |
 
 Les scanners sont des outils externes. La valeur de la plateforme est dans
 l'orchestration, le modèle commun, la décision et la restitution.
@@ -80,6 +81,19 @@ publication SARIF a `security-events: write`. Aucune expression `${{ }}` n'est
 interpolée dans un script : tout passe par des variables d'environnement, contre
 l'injection via un nom de branche ou un titre de PR.
 
+**L'API ne recalcule rien.** Elle stocke la décision et les constats produits par
+secgate, sans réévaluer la politique. Il y a une seule source de vérité pour la
+décision, et le pipeline ne dépend pas de l'API : si elle est indisponible, la CI
+décide quand même.
+
+**Contrat secgate ↔ API testé de bout en bout.** Les tests de l'API produisent leurs
+rapports avec le vrai secgate. Une évolution du format sans adaptation de l'API
+fait échouer la CI.
+
+**PostgreSQL plutôt qu'un stockage de fichiers.** La comparaison de deux scans de
+700 constats est une requête `NOT EXISTS` sur un index d'empreinte. Les contraintes
+garantissent l'intégrité : unicité, valeurs autorisées, clés étrangères.
+
 ## Limites connues
 
 - Le ruleset Semgrep `p/default` est téléchargé à chaque analyse : il peut évoluer
@@ -93,6 +107,4 @@ l'injection via un nom de branche ou un titre de PR.
 
 ## Suite
 
-1. Backend FastAPI + PostgreSQL ingérant `secgate.json` : historique, comparaison
-   de scans par empreinte.
-2. Tableau de bord React.
+1. Tableau de bord React sur l'API : projets, évolution, détail d'un scan, comparaison.
