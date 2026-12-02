@@ -8,7 +8,7 @@ versionnée** décide si le pipeline passe, avertit ou échoue.
 
 > Projet HUB Epitech. Blocs 1 et 2 : intégration CI/CD et les 5 familles de contrôles.
 > Bloc 3 : API FastAPI + PostgreSQL (historique, comparaison de scans).
-> Suite prévue : tableau de bord React.
+> Bloc 4 : tableau de bord React.
 
 ## Fonctionnement
 
@@ -24,6 +24,7 @@ flowchart LR
     S1 & S2 & S3 & S5 & S4 -->|SARIF| T[Onglet Security GitHub]
     G -->|succès / avertissement / échec| D[Statut du pipeline<br/>+ résumé + annotations]
     G -->|secgate.json| F[API FastAPI] --> P[(PostgreSQL)]
+    W[Tableau de bord React] -->|lecture| F
 ```
 
 - Les **5 scanners tournent en parallèle**, dans des conteneurs épinglés par digest.
@@ -35,6 +36,8 @@ flowchart LR
 - L'**API** enregistre chaque `secgate.json` et compare les scans par empreinte :
   constats **nouveaux**, **corrigés** et **persistants**, ancienneté de chaque
   constat, évolution par branche. Voir [docs/api.md](docs/api.md).
+- Le **tableau de bord** montre l'état des projets, leur évolution et ce que chaque
+  PR corrige ou introduit. Voir [docs/dashboard.md](docs/dashboard.md).
 
 ## Démarrage rapide en local
 
@@ -52,7 +55,7 @@ Un scanner seul : `scripts/scan.sh sast|sca|secrets|iac|image <source> [rapports
 
 ```bash
 scripts/init-env.sh                 # .env avec des mots de passe aléatoires (une fois)
-docker compose up -d --build        # PostgreSQL, migrations, API sur http://localhost:8000
+docker compose up -d --build        # PostgreSQL, migrations, API (:8000), tableau de bord (:8080)
 
 # Jeton d'envoi pour un projet (affiché une seule fois)
 docker compose exec api python -m app.admin create-token \
@@ -66,6 +69,9 @@ Avec `DEVSECOPS_API_URL` définie, `scan.sh all` envoie le résultat à l'API, m
 quand la porte échoue. `secgate upload` envoie un `secgate.json` existant, par
 exemple l'artefact `secgate-result` d'un run GitHub. La documentation interactive
 est sur http://localhost:8000/docs (activée par `init-env.sh`, désactivée par défaut).
+
+Le tableau de bord est sur http://127.0.0.1:8080, avec un jeton de lecture :
+`docker compose exec api python -m app.admin create-token --scope read --label dashboard`.
 
 ## Intégrer un dépôt
 
@@ -154,6 +160,7 @@ config/             politique par défaut, sévérités Checkov, configuration G
 rules/semgrep/      règles Semgrep maison et leurs tests (semgrep --test)
 scripts/scan.sh     lancement des scanners, identique en CI et en local
 backend/            API FastAPI : modèle SQL, migrations Alembic, tests sur PostgreSQL
+frontend/           tableau de bord React (Vite, TypeScript), servi par nginx
 deploy/postgres/    initialisation de la base (rôle de l'API à droits restreints)
 compose.yaml        plateforme complète en local
 tests/              tests pytest sur de vrais rapports de scanners
@@ -173,9 +180,12 @@ L'API se teste sur un vrai PostgreSQL (voir `backend/tests/conftest.py`) : 45 te
 couverture ~98 %. Ils utilisent le vrai secgate pour produire les rapports : si le
 format de sortie change sans que l'API suive, les tests échouent.
 
+Le tableau de bord a 27 tests (Vitest), le lint et la vérification des types : voir
+[docs/dashboard.md](docs/dashboard.md#qualité).
+
 La CI de la plateforme exécute aussi les tests des règles Semgrep et shellcheck.
 La plateforme s'analyse elle-même avec son propre workflow (`self-scan.yml`).
 
 Voir [docs/architecture.md](docs/architecture.md) pour les choix techniques et
 [docs/maintenance.md](docs/maintenance.md) pour mettre à jour les versions épinglées,
-[docs/api.md](docs/api.md) pour l'API.
+[docs/api.md](docs/api.md) pour l'API, [docs/dashboard.md](docs/dashboard.md) pour le tableau de bord.

@@ -82,6 +82,31 @@ jobs:
       - run: pytest --cov=app --cov-report=term-missing --cov-fail-under=90
       - run: docker build -t devsecops-api:ci .
 
+  frontend:
+    name: tableau de bord (lint, tests, image)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.13.1"
+      # npm ci : exactement le lock, intégrité vérifiée, sans scripts d'installation (.npmrc).
+      - run: npm ci --no-fund
+      - name: signatures et attestations des paquets (registre npm)
+        run: npm audit signatures
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run coverage
+      - run: docker build -t devsecops-web:ci .
+
   semgrep-rules:
     name: tests des règles Semgrep
     runs-on: ubuntu-24.04

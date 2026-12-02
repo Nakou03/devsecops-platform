@@ -31,6 +31,8 @@ def test_projects_with_latest_scan(client, read_token, scenario):
     [p] = client.get("/api/v1/projects", headers=auth(read_token)).json()
     assert p["scan_count"] == 3
     assert p["latest_scan"]["id"] == scenario["ids"][2]
+    assert client.get(f"/api/v1/projects/{p['id']}", headers=auth(read_token)).json() == p
+    assert client.get("/api/v1/projects/99", headers=auth(read_token)).status_code == 404
 
 
 def test_refs_and_scans(client, read_token, scenario):

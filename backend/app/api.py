@@ -142,29 +142,27 @@ def _store(
 # --- Lecture --------------------------------------------------------------------
 
 
+def project_out(session: Session, p: Project) -> ProjectOut:
+    latest = session.scalar(
+        select(Scan)
+        .where(Scan.project_id == p.id)
+        .order_by(Scan.generated_at.desc(), Scan.id.desc())
+        .limit(1)
+    )
+    n = session.scalar(select(func.count()).where(Scan.project_id == p.id)) or 0
+    return ProjectOut(
+        id=p.id,
+        name=p.name,
+        default_ref=p.default_ref,
+        created_at=p.created_at,
+        scan_count=n,
+        latest_scan=scan_out(latest) if latest else None,
+    )
+
+
 @router.get("/projects", response_model=list[ProjectOut])
 def list_projects(_: Reader, session: DbSession):
-    projects = session.scalars(select(Project).order_by(Project.name)).all()
-    out = []
-    for p in projects:
-        latest = session.scalar(
-            select(Scan)
-            .where(Scan.project_id == p.id)
-            .order_by(Scan.generated_at.desc(), Scan.id.desc())
-            .limit(1)
-        )
-        n = session.scalar(select(func.count()).where(Scan.project_id == p.id)) or 0
-        out.append(
-            ProjectOut(
-                id=p.id,
-                name=p.name,
-                default_ref=p.default_ref,
-                created_at=p.created_at,
-                scan_count=n,
-                latest_scan=scan_out(latest) if latest else None,
-            )
-        )
-    return out
+    return [project_out(session, p) for p in session.scalars(select(Project).order_by(Project.name))]
 
 
 def _get_project(session: Session, project_id: int) -> Project:
@@ -172,6 +170,11 @@ def _get_project(session: Session, project_id: int) -> Project:
     if project is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "projet introuvable")
     return project
+
+
+@router.get("/projects/{project_id}", response_model=ProjectOut)
+def get_project(project_id: int, _: Reader, session: DbSession):
+    return project_out(session, _get_project(session, project_id))
 
 
 @router.get("/projects/{project_id}/refs", response_model=list[str])

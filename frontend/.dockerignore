@@ -1,0 +1,13 @@
+# Liste blanche : seul ce qui sert au build entre dans le contexte.
+*
+!package.json
+!package-lock.json
+!.npmrc
+!index.html
+!tsconfig.json
+!vite.config.ts
+!public/
+!src/
+!nginx/
+src/**/*.test.ts
+src/**/*.test.tsx

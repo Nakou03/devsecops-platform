@@ -47,6 +47,7 @@ Un jeton absent, inconnu ou révoqué donne la même réponse (401).
 |---|---|---|
 | POST | `/api/v1/scans` | enregistrer un `secgate.json` (201 ; 200 si déjà reçu) |
 | GET | `/api/v1/projects` | projets et leur dernier scan |
+| GET | `/api/v1/projects/{id}` | un projet et son dernier scan |
 | GET | `/api/v1/projects/{id}/refs` | branches et PR scannées |
 | GET | `/api/v1/projects/{id}/scans?ref=` | historique des scans, récent d'abord |
 | GET | `/api/v1/projects/{id}/trend?ref=` | évolution des compteurs (branche par défaut si `ref` absent) |
