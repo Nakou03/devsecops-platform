@@ -10,7 +10,8 @@
 #   iac       Checkov (Terraform, Kubernetes, Helm, Dockerfile, CloudFormation, workflows)
 #   image     construit l'image Docker puis l'analyse avec Trivy
 #   evaluate  normalise les rapports présents et applique la politique (secgate)
-#   all       tout ce qui précède, dans l'ordre
+#   upload    envoie secgate.json à l'API (DEVSECOPS_API_URL, SECGATE_API_TOKEN)
+#   all       tout ce qui précède, dans l'ordre (upload seulement si DEVSECOPS_API_URL est définie)
 #
 # Variables d'environnement (toutes optionnelles) :
 #   IMAGE_DOCKERFILE   Dockerfile relatif à la source       (défaut : Dockerfile)
@@ -19,6 +20,8 @@
 #   GITLEAKS_LOG_OPTS  plage de commits, ex. "abc123..def456" (défaut : tout l'historique)
 #   SECGATE_ARGS       arguments supplémentaires pour secgate evaluate
 #   TRIVY_CACHE_DIR    cache de la base de vulnérabilités Trivy
+#   DEVSECOPS_API_URL  adresse de l'API, ex. http://localhost:8000
+#   SECGATE_API_TOKEN  jeton d'envoi du projet (devsecops-admin create-token)
 #
 # Politique : <source>/.devsecops/policy.toml si présent, sinon config/policy.toml.
 # Exceptions : <source>/.devsecops/exceptions.toml si présent.
@@ -134,6 +137,24 @@ run_evaluate() {
     --output-json "$OUT/secgate.json" ${SECGATE_ARGS:-}
 }
 
+run_upload() {
+  log "Envoi à l'API : ${DEVSECOPS_API_URL:?DEVSECOPS_API_URL non définie}"
+  PYTHONPATH="$PLATFORM_DIR${PYTHONPATH:+:$PYTHONPATH}" python3 -m secgate upload \
+    "$OUT/secgate.json" --url "$DEVSECOPS_API_URL" --source-root "$SRC"
+}
+
+run_all() {
+  run_sast; run_sca; run_secrets; run_iac; run_image
+  local status=0
+  run_evaluate || status=$?
+  # L'historique est enregistré même (surtout) quand la porte échoue. Un échec
+  # d'envoi est signalé sans changer la décision.
+  if [[ -n "${DEVSECOPS_API_URL:-}" && $status -le 1 ]]; then
+    run_upload || echo "Avertissement : envoi à l'API impossible, décision inchangée." >&2
+  fi
+  return "$status"
+}
+
 case "$COMMAND" in
   sast) run_sast ;;
   sca) run_sca ;;
@@ -141,6 +162,7 @@ case "$COMMAND" in
   iac) run_iac ;;
   image) run_image ;;
   evaluate) run_evaluate ;;
-  all) run_sast; run_sca; run_secrets; run_iac; run_image; run_evaluate ;;
+  upload) run_upload ;;
+  all) run_all ;;
   *) usage ;;
 esac

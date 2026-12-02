@@ -3,7 +3,8 @@
 Codes de sortie :
   0  succès ou avertissement
   1  échec : au moins un constat bloquant
-  2  erreur : rapport, politique ou exceptions invalides (fail-closed)
+  2  erreur : rapport, politique ou exceptions invalides (fail-closed),
+     ou envoi à l'API impossible (commande upload)
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from . import __version__
 from .parsers import PARSERS, ReportError, load_report
 from .policy import Decision, PolicyError, evaluate, load_exceptions, load_policy
 from .report import github_annotations, to_json, to_markdown
+from .upload import TOKEN_ENV, UploadError, upload
 
 DEFAULT_POLICY = Path(__file__).resolve().parent.parent / "config" / "policy.toml"
 EXIT_OK, EXIT_FAIL, EXIT_ERROR = 0, 1, 2
@@ -65,6 +67,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="émettre des annotations ::error/::warning pour GitHub Actions",
     )
     ev.add_argument("--today", type=dt.date.fromisoformat, help=argparse.SUPPRESS)
+
+    up = sub.add_parser(
+        "upload",
+        help="envoyer secgate.json à l'API de la plateforme",
+        description=f"Le jeton d'envoi est lu dans la variable {TOKEN_ENV}.",
+    )
+    up.add_argument("report", type=Path, help="fichier produit par evaluate --output-json")
+    up.add_argument("--url", required=True, help="adresse de l'API, ex. https://devsecops.example.org")
+    up.add_argument("--source-root", type=Path, help="dépôt analysé : complète commit et branche hors CI")
     return p
 
 
@@ -106,10 +117,23 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     return EXIT_FAIL if ev.decision is Decision.FAIL else EXIT_OK
 
 
+def cmd_upload(args: argparse.Namespace) -> int:
+    result = upload(args.report, args.url, args.source_root)
+    state = "enregistré" if result.get("created") else "déjà reçu"
+    line = f"Scan n°{result['scan_id']} {state}."
+    if result.get("base_scan_id") is not None:
+        line += (
+            f" Par rapport au scan n°{result['base_scan_id']} : {result['new_count']} nouveau(x), "
+            f"{result['fixed_count']} corrigé(s)."
+        )
+    print(line)
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        return cmd_evaluate(args)
-    except (ReportError, PolicyError) as exc:
+        return cmd_upload(args) if args.command == "upload" else cmd_evaluate(args)
+    except (ReportError, PolicyError, UploadError) as exc:
         print(f"secgate: erreur : {exc}", file=sys.stderr)
         return EXIT_ERROR

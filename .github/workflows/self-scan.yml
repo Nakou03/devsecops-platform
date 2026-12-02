@@ -23,4 +23,7 @@ jobs:
     with:
       platform-repository: ${{ github.repository }}
       platform-ref: ${{ github.sha }}
-      scan-image: false
+      # Image de l'API, construite et analysée comme celle d'un projet client.
+      scan-image: true
+      dockerfile: backend/Dockerfile
+      docker-context: backend

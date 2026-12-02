@@ -34,6 +34,54 @@ jobs:
       - run: ruff format --check .
       - run: pytest --cov=secgate --cov-report=term-missing --cov-fail-under=90
 
+  backend:
+    name: API (tests sur PostgreSQL, image)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:18.7-alpine3.23@sha256:339a86bf416979bb4d3d2e30a1f9e096e7302564faff4151b804cf53463059d5
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: devsecops
+        ports: ["127.0.0.1:5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DEVSECOPS_TEST_DATABASE_URL: postgresql+psycopg://postgres:test@127.0.0.1:5432/devsecops
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      # Dépendances vérifiées par empreinte, comme dans l'image ; secgate pour le
+      # test de contrat entre les deux composants.
+      - run: |
+          pip install --require-hashes --no-deps -r requirements.lock
+          pip install --no-deps -e . -e ..
+          pip install pytest==9.2.0 pytest-cov==7.1.0 ruff==0.17.6 httpx2==2.9.1
+      - run: ruff check .
+      - run: ruff format --check .
+      - name: le verrou correspond à pyproject.toml
+        run: |
+          python - <<'PY'
+          import re, tomllib
+          deps = tomllib.load(open("pyproject.toml", "rb"))["project"]["dependencies"]
+          lock = open("requirements.lock").read()
+          for d in deps:
+              name, version = re.match(r"([\w-]+)(?:\[.*\])?==(.+)", d).groups()
+              assert re.search(rf"^{name}=={re.escape(version)} ", lock, re.M | re.I), d
+          PY
+      - run: pytest --cov=app --cov-report=term-missing --cov-fail-under=90
+      - run: docker build -t devsecops-api:ci .
+
   semgrep-rules:
     name: tests des règles Semgrep
     runs-on: ubuntu-24.04
@@ -59,4 +107,4 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: shellcheck scripts/*.sh
+      - run: shellcheck scripts/*.sh deploy/postgres/*.sh

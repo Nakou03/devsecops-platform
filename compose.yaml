@@ -1,0 +1,58 @@
+# Plateforme complète en local : docker compose up -d --build
+# Prérequis : scripts/init-env.sh (génère .env avec des mots de passe aléatoires).
+name: devsecops
+
+x-hardening: &hardening
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: [/tmp]
+
+services:
+  db:
+    image: postgres:18.7-alpine3.23@sha256:339a86bf416979bb4d3d2e30a1f9e096e7302564faff4151b804cf53463059d5
+    environment:
+      POSTGRES_DB: devsecops
+      POSTGRES_USER: devsecops_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?lancer scripts/init-env.sh}
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?lancer scripts/init-env.sh}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./deploy/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devsecops_owner -d devsecops"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    # Aucun port publié : la base n'est joignable que par les autres services.
+
+  migrate:
+    build: ./backend
+    image: devsecops-api:local
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DEVSECOPS_DATABASE_URL: postgresql+psycopg://devsecops_owner:${POSTGRES_PASSWORD}@db:5432/devsecops
+    depends_on:
+      db:
+        condition: service_healthy
+    <<: *hardening
+
+  api:
+    image: devsecops-api:local
+    environment:
+      DEVSECOPS_DATABASE_URL: postgresql+psycopg://devsecops_api:${API_DB_PASSWORD}@db:5432/devsecops
+      DEVSECOPS_CORS_ORIGINS: ${DEVSECOPS_CORS_ORIGINS:-[]}
+      DEVSECOPS_ENABLE_DOCS: ${DEVSECOPS_ENABLE_DOCS:-false}
+      DEVSECOPS_ALLOW_ANONYMOUS_READ: "false"
+    ports:
+      - "127.0.0.1:8000:8000"  # local uniquement ; derrière un proxy TLS en production
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    <<: *hardening
+
+volumes:
+  pgdata:
