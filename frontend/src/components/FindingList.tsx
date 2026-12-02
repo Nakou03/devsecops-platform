@@ -1,0 +1,133 @@
+import { useState } from "react";
+import type { Finding } from "../api";
+import { CATEGORY_LABEL, formatAge, formatDate, safeUrl, TOOL_LABEL } from "../format";
+import { ActionBadge, SeverityBadge } from "./Badges";
+
+function location(f: Finding): string | null {
+  if (f.package) {
+    const fix = f.fixed_version ? ` → ${f.fixed_version}` : " (pas de correctif)";
+    return `${f.package} ${f.installed_version ?? ""}${fix}`;
+  }
+  if (f.file) return f.line ? `${f.file}:${f.line}` : f.file;
+  return null;
+}
+
+function Details({ f }: { f: Finding }) {
+  return (
+    <dl className="details">
+      {f.description && (
+        <>
+          <dt>Description</dt>
+          <dd className="prewrap">{f.description}</dd>
+        </>
+      )}
+      <dt>Outil</dt>
+      <dd>
+        {TOOL_LABEL[f.tool] ?? f.tool} · {CATEGORY_LABEL[f.category] ?? f.category}
+      </dd>
+      <dt>Règle</dt>
+      <dd>
+        <code>{f.rule_id}</code>
+      </dd>
+      {f.cve && (
+        <>
+          <dt>CVE</dt>
+          <dd>{f.cve}</dd>
+        </>
+      )}
+      {f.cwe.length > 0 && (
+        <>
+          <dt>CWE</dt>
+          <dd>{f.cwe.join(", ")}</dd>
+        </>
+      )}
+      {f.matched_rules.length > 0 && (
+        <>
+          <dt>Politique</dt>
+          <dd>{f.matched_rules.join(", ")}</dd>
+        </>
+      )}
+      {f.exception && (
+        <>
+          <dt>Exception</dt>
+          <dd>
+            {String(f.exception.reason ?? "acceptée")}
+            {f.exception.expires ? ` (jusqu'au ${String(f.exception.expires)})` : ""}
+          </dd>
+        </>
+      )}
+      {f.first_seen_at && (
+        <>
+          <dt>Première détection</dt>
+          <dd>
+            <time dateTime={f.first_seen_at}>{formatDate(f.first_seen_at)}</time>
+          </dd>
+        </>
+      )}
+      <dt>Empreinte</dt>
+      <dd>
+        <code>{f.fingerprint}</code>
+      </dd>
+      {f.references.length > 0 && (
+        <>
+          <dt>Références</dt>
+          <dd>
+            <ul className="refs">
+              {f.references.map((r) => {
+                const href = safeUrl(r);
+                return (
+                  <li key={r}>
+                    {href ? (
+                      <a href={href} target="_blank" rel="noopener noreferrer">
+                        {r}
+                      </a>
+                    ) : (
+                      r
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </dd>
+        </>
+      )}
+    </dl>
+  );
+}
+
+function Row({ f, showStatus }: { f: Finding; showStatus: boolean }) {
+  const [open, setOpen] = useState(false);
+  const where = location(f);
+  return (
+    <li className={`finding action-row-${f.action}`}>
+      <button type="button" className="finding-head" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <SeverityBadge severity={f.severity} />
+        <span className="finding-main">
+          <span className="finding-title">{f.title}</span>
+          {where && <span className="finding-where">{where}</span>}
+        </span>
+        <span className="finding-meta">
+          {showStatus && f.status === "new" && <span className="badge new">Nouveau</span>}
+          <ActionBadge action={f.action} />
+          <span className="muted small">{f.tool}</span>
+          {f.first_seen_at && (
+            <span className="muted small" title="Première détection">
+              {formatAge(f.first_seen_at)}
+            </span>
+          )}
+        </span>
+      </button>
+      {open && <Details f={f} />}
+    </li>
+  );
+}
+
+export function FindingList({ findings, showStatus = true }: { findings: Finding[]; showStatus?: boolean }) {
+  return (
+    <ul className="findings">
+      {findings.map((f) => (
+        <Row key={f.fingerprint} f={f} showStatus={showStatus} />
+      ))}
+    </ul>
+  );
+}

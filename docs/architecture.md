@@ -105,6 +105,7 @@ garantissent l'intégrité : unicité, valeurs autorisées, clés étrangères.
 - Les outils automatisés ont des faux positifs et des faux négatifs : la plateforme
   aide à décider, elle ne garantit pas l'absence de vulnérabilités.
 
-## Suite
-
-1. Tableau de bord React sur l'API : projets, évolution, détail d'un scan, comparaison.
+- L'auto-analyse (`self-scan.yml`) construit et analyse l'image de l'API. L'image du
+  tableau de bord est construite en CI, mais elle n'est analysée qu'en local
+  (`IMAGE_DOCKERFILE=frontend/Dockerfile IMAGE_CONTEXT=frontend scripts/scan.sh image .`).
+  Le workflow réutilisable ne prend qu'une image par appel.

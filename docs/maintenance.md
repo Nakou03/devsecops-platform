@@ -39,6 +39,21 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/w" -w /w pytho
 
 La CI vérifie que le verrou correspond à `pyproject.toml`.
 
+## Mettre à jour une dépendance du tableau de bord
+
+Node n'a pas besoin d'être installé : tout passe par l'image épinglée du Dockerfile.
+
+```bash
+cd frontend
+docker run --rm -it -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/app" -w /app \
+  node:26.13.1-alpine3.24 npm install --save-exact paquet@version
+```
+
+`.npmrc` refuse toute version publiée depuis moins de 14 jours, y compris pour les
+dépendances indirectes. Si `npm audit` signale une faille dont le correctif est plus
+récent, ajouter `min-release-age-exclude[]=paquet` avec la justification, puis
+`npm audit fix`. **Retirer l'exemption** dès que le correctif a 14 jours.
+
 ## Faire évoluer le schéma de la base
 
 Modifier `backend/app/models.py`, puis générer et relire la migration :
@@ -85,4 +100,7 @@ l'épinglage par SHA.
 | API : `401 jeton invalide` | jeton révoqué, mal copié, ou d'une autre instance (`list-tokens`) |
 | API : `403` à l'envoi | jeton `read` utilisé pour envoyer : créer un jeton `ingest` |
 | `migrate` échoue au démarrage | `.env` modifié après la création du volume : les mots de passe ne correspondent plus |
+| Tableau de bord : retour à la connexion | jeton révoqué ou base réinitialisée : en créer un nouveau (`--scope read`) |
+| Tableau de bord : `502 Bad Gateway` | l'API ne répond pas : `docker compose ps`, `docker compose logs api` |
+| `npm install` : `No matching version` | la version demandée a moins de 14 jours (`min-release-age`) |
 | Un secret supprimé est encore signalé | analyse de tout l'historique : révoquer le secret, puis l'ajouter en exception ou réécrire l'historique |

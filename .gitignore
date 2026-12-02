@@ -7,3 +7,6 @@ __pycache__/
 devsecops-reports/
 reports/
 .env
+node_modules/
+frontend/dist/
+frontend/coverage/
