@@ -20,6 +20,22 @@ SEVERITY_MAP = {
 }
 
 
+# Clé ajoutée par scan.sh au rapport d'une image : le Dockerfile dont elle est
+# construite. Trivy ne connaît que le tag, identique d'un projet à l'autre.
+ORIGIN_KEY = "x-devsecops"
+# L'image du Dockerfile racine garde l'empreinte d'avant la prise en charge de
+# plusieurs images : l'historique des projets à une seule image reste comparable.
+DEFAULT_DOCKERFILE = "Dockerfile"
+
+
+def image_origin(report: dict[str, Any]) -> str | None:
+    origin = report.get(ORIGIN_KEY)
+    dockerfile = origin.get("dockerfile") if isinstance(origin, dict) else None
+    if dockerfile is not None and not (isinstance(dockerfile, str) and dockerfile.strip()):
+        raise ValueError(f"{ORIGIN_KEY}.dockerfile invalide")
+    return dockerfile
+
+
 def matches(report: Any) -> bool:
     # Trivy omet la clé "Results" quand il ne trouve rien : on ne s'appuie pas dessus.
     return isinstance(report, dict) and "SchemaVersion" in report and "ArtifactName" in report
@@ -28,12 +44,16 @@ def matches(report: Any) -> bool:
 def parse(report: dict[str, Any], source_root: Path | None = None) -> list[Finding]:
     is_image = report.get("ArtifactType") == "container_image"
     category = Category.IMAGE if is_image else Category.SCA
+    dockerfile = image_origin(report) if is_image else None
     findings = []
     for result in report.get("Results") or []:
         target = result.get("Target", "")
         # Pour une image, la cible contient le tag (qui change à chaque build) :
         # on identifie plutôt la couche de paquets (ex. os-pkgs/debian).
+        # Avec plusieurs images, le Dockerfile distingue deux images de même base.
         location = f"{result.get('Class')}/{result.get('Type')}" if is_image else target
+        if dockerfile and dockerfile != DEFAULT_DOCKERFILE:
+            location = f"{dockerfile}#{location}"
         for v in result.get("Vulnerabilities") or []:
             vuln_id = v["VulnerabilityID"]
             refs = [v["PrimaryURL"]] if v.get("PrimaryURL") else []
@@ -52,7 +72,8 @@ def parse(report: dict[str, Any], source_root: Path | None = None) -> list[Findi
                     cve=vuln_id if vuln_id.startswith("CVE-") else None,
                     cwe=tuple(v.get("CweIDs") or ()),
                     references=tuple(refs),
-                    extra={"target": target, "status": v.get("Status")},
+                    extra={"target": target, "status": v.get("Status")}
+                    | ({"image": dockerfile} if dockerfile else {}),
                     fingerprint=make_fingerprint(
                         TOOL,
                         category.value,

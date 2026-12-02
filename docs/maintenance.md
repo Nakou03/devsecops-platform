@@ -103,4 +103,6 @@ l'épinglage par SHA.
 | Tableau de bord : retour à la connexion | jeton révoqué ou base réinitialisée : en créer un nouveau (`--scope read`) |
 | Tableau de bord : `502 Bad Gateway` | l'API ne répond pas : `docker compose ps`, `docker compose logs api` |
 | `npm install` : `No matching version` | la version demandée a moins de 14 jours (`min-release-age`) |
+| `scan.sh : Image : … introuvable` | Dockerfile listé dans `images` mais absent (chemin relatif à la racine du dépôt) |
+| `scan.sh : chemin refusé` | chemin absolu ou avec `..` dans `images` : seuls les chemins du dépôt sont acceptés |
 | Un secret supprimé est encore signalé | analyse de tout l'historique : révoquer le secret, puis l'ajouter en exception ou réécrire l'historique |

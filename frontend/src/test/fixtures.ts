@@ -70,7 +70,9 @@ export const trend: TrendPoint[] = [
   { scan_id: 3, generated_at: "2026-12-01T10:00:00Z", commit_sha: "abf0125", decision: "warn", total: 30, blocking: 0, warning: 28, by_severity: {} },
 ];
 
-export const findingPage = (items: Finding[] = [finding()]): FindingPage => ({
+export const findingPage = (
+  items: Finding[] = [finding(), finding({ fingerprint: "c".repeat(32), title: "zlib : lecture hors limites", package: "zlib", fixed_version: null, extra: { image: "frontend/Dockerfile" } })],
+): FindingPage => ({
   total: items.length,
   limit: 50,
   offset: 0,

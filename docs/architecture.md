@@ -40,7 +40,7 @@ en « succès » serait pire que pas de contrôle.
 |---|---|
 | Semgrep | règle, fichier, **contenu normalisé** de la ligne (pas son numéro) |
 | Trivy fs | fichier de dépendances, paquet, version, identifiant de vulnérabilité |
-| Trivy image | couche de paquets (ex. `os-pkgs/debian`), paquet, version, vulnérabilité, **sans le tag de l'image** |
+| Trivy image | Dockerfile de l'image (sauf `Dockerfile` racine), couche de paquets (ex. `os-pkgs/debian`), paquet, version, vulnérabilité, **sans le tag de l'image** |
 | Gitleaks | règle, fichier, commit |
 | Checkov | contrôle, fichier, **ressource** (ex. `aws_s3_bucket.demo`) |
 
@@ -48,6 +48,15 @@ Ajouter des lignes au-dessus d'un constat ou reconstruire l'image avec un autre 
 ne le fait pas passer pour « nouveau ». C'est indispensable pour comparer deux scans
 (nouveaux constats, corrigés, persistants) et pour cibler une exception précise.
 Semgrep ne fournit plus d'empreinte sans compte connecté, d'où ce calcul maison.
+
+**Plusieurs images.** Deux images construites sur la même base ont les mêmes CVE :
+sans le Dockerfile dans l'empreinte, leurs constats se confondraient et l'API
+refuserait le rapport (empreintes en double). Trivy ne connaît que l'archive
+analysée : `scan.sh` ajoute au rapport une clé `x-devsecops` avec le Dockerfile
+d'origine. L'image du `Dockerfile` racine garde l'empreinte d'avant, pour que
+l'historique des projets à une seule image reste comparable. Les SARIF des images
+sont réunis en une seule analyse (`secgate merge-sarif`) : l'onglet Security
+refuse plusieurs analyses du même outil dans une catégorie.
 
 **Ne bloquer que ce qui est actionnable.** Les CVE critiques ne bloquent que si un
 correctif existe. Une image Debian à jour contient presque toujours des CVE sans
@@ -104,8 +113,6 @@ garantissent l'intégrité : unicité, valeurs autorisées, clés étrangères.
 - La base de vulnérabilités Trivy est téléchargée à chaque job en CI (pas de cache).
 - Les outils automatisés ont des faux positifs et des faux négatifs : la plateforme
   aide à décider, elle ne garantit pas l'absence de vulnérabilités.
-
-- L'auto-analyse (`self-scan.yml`) construit et analyse l'image de l'API. L'image du
-  tableau de bord est construite en CI, mais elle n'est analysée qu'en local
-  (`IMAGE_DOCKERFILE=frontend/Dockerfile IMAGE_CONTEXT=frontend scripts/scan.sh image .`).
-  Le workflow réutilisable ne prend qu'une image par appel.
+- Les images sont analysées l'une après l'autre, dans un seul job : la durée
+  s'additionne. Une matrice dynamique (un job par image) serait plus rapide,
+  au prix d'un job de préparation de plus.

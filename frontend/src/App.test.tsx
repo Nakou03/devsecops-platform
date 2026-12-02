@@ -118,6 +118,8 @@ describe("pages", () => {
     expect(screen.getByText(/EXC-OLD/)).toBeInTheDocument();
     expect(await screen.findByText("openssl : dépassement de tampon")).toBeInTheDocument();
     expect(screen.getByText("openssl 3.0.1 → 3.0.2")).toBeInTheDocument();
+    // Plusieurs images : le Dockerfile d'origine est affiché.
+    expect(screen.getByText("zlib 3.0.1 (pas de correctif) · frontend/Dockerfile")).toBeInTheDocument();
 
     await userEvent.selectOptions(screen.getByLabelText("Gravité minimale"), "HIGH");
     await waitFor(() => expect(router.state.location.search).toBe("?min_severity=HIGH"));

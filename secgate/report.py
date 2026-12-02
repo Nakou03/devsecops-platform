@@ -17,7 +17,8 @@ SEVERITIES = list(reversed(Severity))  # CRITICAL -> INFO
 
 def _location(f) -> str:
     if f.package:
-        return f"{f.package} {f.installed_version or ''}".strip()
+        loc = f"{f.package} {f.installed_version or ''}".strip()
+        return f"{loc} ({f.extra['image']})" if f.extra.get("image") else loc
     if f.file:
         return f"{f.file}:{f.line}" if f.line else f.file
     return "-"

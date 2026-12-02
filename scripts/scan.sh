@@ -8,15 +8,18 @@
 #   sca       Trivy sur les dépendances du dépôt
 #   secrets   Gitleaks sur l'historique Git (ou le dossier s'il n'est pas un dépôt)
 #   iac       Checkov (Terraform, Kubernetes, Helm, Dockerfile, CloudFormation, workflows)
-#   image     construit l'image Docker puis l'analyse avec Trivy
+#   image     construit chaque image Docker puis l'analyse avec Trivy
 #   evaluate  normalise les rapports présents et applique la politique (secgate)
 #   upload    envoie secgate.json à l'API (DEVSECOPS_API_URL, SECGATE_API_TOKEN)
 #   all       tout ce qui précède, dans l'ordre (upload seulement si DEVSECOPS_API_URL est définie)
 #
 # Variables d'environnement (toutes optionnelles) :
-#   IMAGE_DOCKERFILE   Dockerfile relatif à la source       (défaut : Dockerfile)
-#   IMAGE_CONTEXT      contexte de build relatif à la source (défaut : .)
-#   SCAN_IMAGE         false pour sauter l'analyse d'image   (défaut : true si un Dockerfile existe)
+#   IMAGES             images à analyser, une par ligne : « Dockerfile [contexte] »,
+#                      chemins relatifs à la source ; contexte par défaut : dossier
+#                      du Dockerfile. Un Dockerfile listé mais absent est une erreur.
+#   IMAGE_DOCKERFILE   sans IMAGES : Dockerfile unique        (défaut : Dockerfile, ignoré s'il n'existe pas)
+#   IMAGE_CONTEXT      sans IMAGES : contexte de build        (défaut : .)
+#   SCAN_IMAGE         false pour sauter l'analyse d'image
 #   GITLEAKS_LOG_OPTS  plage de commits, ex. "abc123..def456" (défaut : tout l'historique)
 #   SECGATE_ARGS       arguments supplémentaires pour secgate evaluate
 #   TRIVY_CACHE_DIR    cache de la base de vulnérabilités Trivy
@@ -104,29 +107,104 @@ run_iac() {
   mv "$OUT/results_sarif.sarif" "$OUT/checkov.sarif"
 }
 
+die() { echo "scan.sh : $*" >&2; exit 2; }
+
+# Chemin relatif à la source, sans remontée : les entrées du workflow ne doivent
+# pas faire construire un fichier hors du dépôt analysé.
+check_relative() {
+  [[ -n "$1" && "$1" != /* && ! "$1" =~ (^|/)\.\.(/|$) ]] || die "chemin refusé : $1"
+}
+
+# Une ligne « Dockerfile contexte » par image.
+image_list() {
+  if [[ -n "${IMAGES//[[:space:]]/}" ]]; then
+    printf '%s\n' "$IMAGES"
+  else
+    printf '%s %s\n' "${IMAGE_DOCKERFILE:-Dockerfile}" "${IMAGE_CONTEXT:-.}"
+  fi
+}
+
+scan_one_image() {
+  local dockerfile="$1" context="$2" slug="$3"
+  local tag="devsecops-scan/$slug:local" report="trivy-image-$slug"
+  log "Image : build de $dockerfile (contexte $context)"
+  docker build --quiet --pull -t "$tag" -f "$SRC/$dockerfile" "$SRC/$context" >/dev/null
+  docker save "$tag" -o "$OUT/$report.tar"
+  log "Image : Trivy ($dockerfile)"
+  trivy "$TRIVY_IMAGE" image --cache-dir /cache --input "/reports/$report.tar" --scanners vuln \
+    --quiet --format json --output "/reports/$report.json"
+  rm -f "$OUT/$report.tar"
+  trivy "$TRIVY_IMAGE" convert --format sarif --output "/reports/$report.sarif" "/reports/$report.json"
+  # Trivy ne connaît que l'archive analysée. On note le Dockerfile d'origine dans
+  # le rapport JSON (empreintes, affichage) et on le donne comme emplacement des
+  # alertes SARIF : l'onglet Security pointe vers un vrai fichier du dépôt.
+  python3 - "$OUT/$report" "$dockerfile" "$context" <<'PY'
+import json, sys
+base, dockerfile, context = sys.argv[1:]
+archive = "/reports/" + base.rsplit("/", 1)[-1] + ".tar"
+def rewrite(path, change):
+    with open(path, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    change(doc)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, ensure_ascii=False)
+def relocate(sarif):
+    for run in sarif["runs"]:
+        for result in run.get("results") or []:
+            for loc in result.get("locations") or []:
+                loc.get("physicalLocation", {})["artifactLocation"] = {"uri": dockerfile}
+                if "text" in loc.get("message", {}):
+                    loc["message"]["text"] = loc["message"]["text"].replace(archive, dockerfile)
+rewrite(base + ".json", lambda d: d.update({"x-devsecops": {"dockerfile": dockerfile, "context": context}}))
+rewrite(base + ".sarif", relocate)
+PY
+}
+
 run_image() {
-  local dockerfile="${IMAGE_DOCKERFILE:-Dockerfile}" context="${IMAGE_CONTEXT:-.}"
-  if [[ "${SCAN_IMAGE:-auto}" == false || ! -f "$SRC/$dockerfile" ]]; then
-    log "Image : ignorée (pas de $dockerfile ou SCAN_IMAGE=false)"
-    rm -f "$OUT/trivy-image.json" "$OUT/trivy-image.sarif"
+  rm -f "$OUT"/trivy-image*.json "$OUT"/trivy-image*.sarif
+  if [[ "${SCAN_IMAGE:-auto}" == false ]]; then
+    log "Image : ignorée (SCAN_IMAGE=false)"
     return 0
   fi
-  local tag="devsecops-scan-target:local"
-  log "Image : build de $dockerfile"
-  docker build --quiet --pull -t "$tag" -f "$SRC/$dockerfile" "$SRC/$context" >/dev/null
-  docker save "$tag" -o "$OUT/image.tar"
-  log "Image : Trivy"
-  trivy "$TRIVY_IMAGE" image --cache-dir /cache --input /reports/image.tar --scanners vuln \
-    --quiet --format json --output /reports/trivy-image.json
-  rm -f "$OUT/image.tar"
-  trivy "$TRIVY_IMAGE" convert --format sarif --output /reports/trivy-image.sarif /reports/trivy-image.json
+  local explicit=false
+  [[ -n "${IMAGES//[[:space:]]/}" ]] && explicit=true
+  local dockerfile context rest slug seen=" " sarifs=()
+  while read -r dockerfile context rest; do
+    [[ -z "$dockerfile" || "$dockerfile" == \#* ]] && continue
+    [[ -z "$rest" ]] || die "IMAGES : ligne invalide « $dockerfile $context $rest » (attendu : Dockerfile [contexte])"
+    context="${context:-$(dirname "$dockerfile")}"
+    check_relative "$dockerfile"
+    check_relative "$context"
+    if [[ ! -f "$SRC/$dockerfile" ]]; then
+      # Listé explicitement : une faute de frappe ne doit pas désactiver l'analyse.
+      $explicit && die "Image : $dockerfile introuvable"
+      log "Image : ignorée (pas de $dockerfile)"
+      continue
+    fi
+    [[ -d "$SRC/$context" ]] || die "Image : contexte $context introuvable"
+    # Nom de fichier et tag Docker : minuscules, chiffres et tirets.
+    slug="$(printf '%s' "$dockerfile" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-*//; s/-*$//')"
+    [[ "$seen" != *" $slug "* ]] || die "Image : $dockerfile listé deux fois"
+    seen+="$slug "
+    scan_one_image "$dockerfile" "$context" "$slug" </dev/null
+    sarifs+=("$OUT/trivy-image-$slug.sarif")
+  done < <(image_list)
+  if [[ ${#sarifs[@]} -gt 0 ]]; then
+    # L'onglet Security refuse plusieurs analyses du même outil dans une catégorie :
+    # un seul SARIF pour toutes les images.
+    PYTHONPATH="$PLATFORM_DIR${PYTHONPATH:+:$PYTHONPATH}" python3 -m secgate merge-sarif \
+      --output "$OUT/trivy-image.sarif" "${sarifs[@]}"
+    rm -f "${sarifs[@]}"
+  fi
 }
 
 run_evaluate() {
   log "Décision : secgate"
-  local reports=() name policy="$PLATFORM_DIR/config/policy.toml"
-  for name in semgrep trivy-fs trivy-image gitleaks checkov; do
-    [[ -f "$OUT/$name.json" ]] && reports+=(-r "$OUT/$name.json")
+  local reports=() name file policy="$PLATFORM_DIR/config/policy.toml"
+  for name in semgrep trivy-fs trivy-image-* gitleaks checkov; do
+    for file in "$OUT"/$name.json; do
+      [[ -f "$file" ]] && reports+=(-r "$file")
+    done
   done
   [[ ${#reports[@]} -gt 0 ]] || { echo "Aucun rapport dans $OUT" >&2; exit 2; }
   [[ -f "$SRC/.devsecops/policy.toml" ]] && policy="$SRC/.devsecops/policy.toml"
