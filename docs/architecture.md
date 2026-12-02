@@ -41,6 +41,7 @@ en « succès » serait pire que pas de contrôle.
 | Trivy fs | fichier de dépendances, paquet, version, identifiant de vulnérabilité |
 | Trivy image | couche de paquets (ex. `os-pkgs/debian`), paquet, version, vulnérabilité, **sans le tag de l'image** |
 | Gitleaks | règle, fichier, commit |
+| Checkov | contrôle, fichier, **ressource** (ex. `aws_s3_bucket.demo`) |
 
 Ajouter des lignes au-dessus d'un constat ou reconstruire l'image avec un autre tag
 ne le fait pas passer pour « nouveau ». C'est indispensable pour comparer deux scans
@@ -51,6 +52,19 @@ Semgrep ne fournit plus d'empreinte sans compte connecté, d'où ce calcul maiso
 correctif existe. Une image Debian à jour contient presque toujours des CVE sans
 correctif : les bloquer rendrait le pipeline toujours rouge, et l'équipe finirait par
 ignorer l'outil.
+
+**Sévérités IaC maison.** Checkov open source ne renseigne aucune sévérité. Sans
+table, tout serait au même niveau : impossible de bloquer un bucket S3 public sans
+bloquer aussi l'absence de réplication inter-régions. La table
+`config/checkov-severity.toml` classe les contrôles selon un critère explicite :
+- exposition ou isolation directe (accès public, réseau ouvert, conteneur privilégié) : HIGH ou CRITICAL ;
+- durcissement : MEDIUM ;
+- hygiène : LOW, la valeur par défaut.
+
+C'est une donnée versionnée et testée, pas du code. Checkov est lancé avec
+`--skip-download` : aucun appel à une API tierce, et un résultat identique hors ligne.
+Il exclut les secrets et les dépendances, déjà couverts par Gitleaks et Trivy. Un
+fichier qu'il ne sait pas lire devient un constat au lieu d'être ignoré en silence.
 
 **Secrets : analyse incrémentale.** Sur une pull request, Gitleaks analyse les
 commits de la PR ; sur un push, la plage `avant..après`. Sinon, il analyse tout
@@ -79,7 +93,6 @@ l'injection via un nom de branche ou un titre de PR.
 
 ## Suite
 
-1. IaC avec Checkov (catégorie `iac` déjà prévue dans le modèle et la politique).
-2. Backend FastAPI + PostgreSQL ingérant `secgate.json` : historique, comparaison
+1. Backend FastAPI + PostgreSQL ingérant `secgate.json` : historique, comparaison
    de scans par empreinte.
-3. Tableau de bord React.
+2. Tableau de bord React.

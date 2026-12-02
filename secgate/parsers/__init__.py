@@ -11,9 +11,9 @@ from pathlib import Path
 from typing import Any
 
 from ..models import Finding, deduplicate_fingerprints
-from . import gitleaks, semgrep, trivy
+from . import checkov, gitleaks, semgrep, trivy
 
-PARSERS = {m.TOOL: m for m in (semgrep, trivy, gitleaks)}
+PARSERS = {m.TOOL: m for m in (semgrep, trivy, gitleaks, checkov)}
 
 
 class ReportError(Exception):
@@ -24,7 +24,7 @@ def detect_tool(report: Any) -> str:
     for name, module in PARSERS.items():
         if module.matches(report):
             return name
-    raise ReportError("format de rapport non reconnu (attendu : semgrep, trivy ou gitleaks)")
+    raise ReportError("format de rapport non reconnu (attendu : semgrep, trivy, gitleaks ou checkov)")
 
 
 def load_report(path: Path, tool: str | None = None, source_root: Path | None = None) -> list[Finding]:

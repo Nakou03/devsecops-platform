@@ -57,6 +57,7 @@ def test_low_findings_pass(policy):
         (finding(category=Category.SAST, severity=Severity.HIGH, confidence="HIGH"), Decision.FAIL),
         (finding(category=Category.SAST, severity=Severity.HIGH, confidence="MEDIUM"), Decision.WARN),
         (finding(category=Category.IAC, severity=Severity.MEDIUM), Decision.WARN),
+        (finding(category=Category.IAC, severity=Severity.HIGH), Decision.FAIL),
         (finding(category=Category.SCA, severity=Severity.MEDIUM, fixed_version="1.1"), Decision.PASS),
     ],
 )

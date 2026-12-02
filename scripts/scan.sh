@@ -7,6 +7,7 @@
 #   sast      Semgrep (règles p/default + règles de la plateforme)
 #   sca       Trivy sur les dépendances du dépôt
 #   secrets   Gitleaks sur l'historique Git (ou le dossier s'il n'est pas un dépôt)
+#   iac       Checkov (Terraform, Kubernetes, Helm, Dockerfile, CloudFormation, workflows)
 #   image     construit l'image Docker puis l'analyse avec Trivy
 #   evaluate  normalise les rapports présents et applique la politique (secgate)
 #   all       tout ce qui précède, dans l'ordre
@@ -27,11 +28,12 @@ set -euo pipefail
 # quiconque contrôle le registre, un digest non. Mise à jour : docs/maintenance.md
 SEMGREP_IMAGE="semgrep/semgrep:1.185.0@sha256:67518c174185a2043fdbed16c70631b79209499b3671178e7194379b48295a0d"
 TRIVY_IMAGE="aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb"
+CHECKOV_IMAGE="bridgecrew/checkov:3.4.5@sha256:122602cf32cc72286155d39f1f234b7b594818f7b8d7fdf490701620e521368b"
 GITLEAKS_IMAGE="ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
 
 PLATFORM_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-usage() { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,/^set -euo/p' "$0" | grep '^#' | sed 's/^# \{0,1\}//'; exit 2; }
 log() { printf '\033[1;34m==> %s\033[0m\n' "$*" >&2; }
 
 [[ $# -ge 2 ]] || usage
@@ -85,6 +87,20 @@ run_secrets() {
   done
 }
 
+run_iac() {
+  log "IaC : Checkov"
+  # Les secrets relèvent de Gitleaks et les dépendances de Trivy : Checkov se
+  # limite aux fichiers de configuration. --skip-download : aucun appel à
+  # l'API Prisma Cloud, résultat identique hors ligne.
+  docker run --rm "${USER_ARGS[@]}" -v "$SRC:/src:ro" -v "$OUT:/reports" -w /src \
+    "$CHECKOV_IMAGE" \
+      -d . --quiet --compact --soft-fail --skip-download \
+      --framework terraform,cloudformation,kubernetes,helm,kustomize,dockerfile,github_actions \
+      -o json -o sarif --output-file-path /reports >/dev/null
+  mv "$OUT/results_json.json" "$OUT/checkov.json"
+  mv "$OUT/results_sarif.sarif" "$OUT/checkov.sarif"
+}
+
 run_image() {
   local dockerfile="${IMAGE_DOCKERFILE:-Dockerfile}" context="${IMAGE_CONTEXT:-.}"
   if [[ "${SCAN_IMAGE:-auto}" == false || ! -f "$SRC/$dockerfile" ]]; then
@@ -106,7 +122,7 @@ run_image() {
 run_evaluate() {
   log "Décision : secgate"
   local reports=() name policy="$PLATFORM_DIR/config/policy.toml"
-  for name in semgrep trivy-fs trivy-image gitleaks; do
+  for name in semgrep trivy-fs trivy-image gitleaks checkov; do
     [[ -f "$OUT/$name.json" ]] && reports+=(-r "$OUT/$name.json")
   done
   [[ ${#reports[@]} -gt 0 ]] || { echo "Aucun rapport dans $OUT" >&2; exit 2; }
@@ -122,8 +138,9 @@ case "$COMMAND" in
   sast) run_sast ;;
   sca) run_sca ;;
   secrets) run_secrets ;;
+  iac) run_iac ;;
   image) run_image ;;
   evaluate) run_evaluate ;;
-  all) run_sast; run_sca; run_secrets; run_image; run_evaluate ;;
+  all) run_sast; run_sca; run_secrets; run_iac; run_image; run_evaluate ;;
   *) usage ;;
 esac
