@@ -3,10 +3,17 @@ import type { Finding } from "../api";
 import { CATEGORY_LABEL, formatAge, formatDate, safeUrl, TOOL_LABEL } from "../format";
 import { ActionBadge, SeverityBadge } from "./Badges";
 
+/** Dockerfile de l'image, quand le scan en analyse plusieurs. */
+function imageOf(f: Finding): string | null {
+  const image = f.extra["image"];
+  return typeof image === "string" && image !== "" ? image : null;
+}
+
 function location(f: Finding): string | null {
   if (f.package) {
     const fix = f.fixed_version ? ` → ${f.fixed_version}` : " (pas de correctif)";
-    return `${f.package} ${f.installed_version ?? ""}${fix}`;
+    const image = imageOf(f);
+    return `${f.package} ${f.installed_version ?? ""}${fix}${image ? ` · ${image}` : ""}`;
   }
   if (f.file) return f.line ? `${f.file}:${f.line}` : f.file;
   return null;

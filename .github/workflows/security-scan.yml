@@ -26,15 +26,21 @@ on:
         type: string
         default: main
       scan-image:
-        description: Construire et analyser l'image Docker
+        description: Construire et analyser les images Docker
         type: boolean
         default: true
+      images:
+        description: >-
+          Images à analyser, une par ligne : « Dockerfile [contexte] » (contexte par
+          défaut : dossier du Dockerfile). Prioritaire sur dockerfile et docker-context.
+        type: string
+        default: ""
       dockerfile:
-        description: Chemin du Dockerfile dans le dépôt
+        description: Chemin du Dockerfile dans le dépôt (une seule image, si images est vide)
         type: string
         default: Dockerfile
       docker-context:
-        description: Contexte de build Docker
+        description: Contexte de build Docker (une seule image, si images est vide)
         type: string
         default: .
       upload-sarif:
@@ -101,6 +107,7 @@ jobs:
         if: matrix.scanner != 'image' || inputs.scan-image
         env:
           SCANNER: ${{ matrix.scanner }}
+          IMAGES: ${{ inputs.images }}
           IMAGE_DOCKERFILE: ${{ inputs.dockerfile }}
           IMAGE_CONTEXT: ${{ inputs.docker-context }}
         run: platform/scripts/scan.sh "$SCANNER" src reports
@@ -215,7 +222,7 @@ jobs:
         with:
           sarif_file: reports/trivy-fs.sarif
           category: trivy-fs
-      - name: Trivy (image)
+      - name: Trivy (images)
         if: hashFiles('reports/trivy-image.sarif') != ''
         continue-on-error: true
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

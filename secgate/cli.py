@@ -4,7 +4,7 @@ Codes de sortie :
   0  succès ou avertissement
   1  échec : au moins un constat bloquant
   2  erreur : rapport, politique ou exceptions invalides (fail-closed),
-     ou envoi à l'API impossible (commande upload)
+     envoi à l'API impossible (upload), SARIF invalides (merge-sarif)
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from . import __version__
 from .parsers import PARSERS, ReportError, load_report
 from .policy import Decision, PolicyError, evaluate, load_exceptions, load_policy
 from .report import github_annotations, to_json, to_markdown
+from .sarif import SarifError, merge_files
 from .upload import TOKEN_ENV, UploadError, upload
 
 DEFAULT_POLICY = Path(__file__).resolve().parent.parent / "config" / "policy.toml"
@@ -76,6 +77,10 @@ def build_parser() -> argparse.ArgumentParser:
     up.add_argument("report", type=Path, help="fichier produit par evaluate --output-json")
     up.add_argument("--url", required=True, help="adresse de l'API, ex. https://devsecops.example.org")
     up.add_argument("--source-root", type=Path, help="dépôt analysé : complète commit et branche hors CI")
+
+    ms = sub.add_parser("merge-sarif", help="réunir les SARIF d'un même outil en une seule analyse")
+    ms.add_argument("inputs", type=Path, nargs="+", metavar="SARIF")
+    ms.add_argument("--output", "-o", type=Path, required=True)
     return p
 
 
@@ -130,10 +135,19 @@ def cmd_upload(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_merge_sarif(args: argparse.Namespace) -> int:
+    count = merge_files(args.inputs, args.output)
+    print(f"{len(args.inputs)} SARIF réunis dans {args.output} ({count} résultat(s)).")
+    return EXIT_OK
+
+
+COMMANDS = {"evaluate": cmd_evaluate, "upload": cmd_upload, "merge-sarif": cmd_merge_sarif}
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        return cmd_upload(args) if args.command == "upload" else cmd_evaluate(args)
-    except (ReportError, PolicyError, UploadError) as exc:
+        return COMMANDS[args.command](args)
+    except (ReportError, PolicyError, UploadError, SarifError) as exc:
         print(f"secgate: erreur : {exc}", file=sys.stderr)
         return EXIT_ERROR

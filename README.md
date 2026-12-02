@@ -98,11 +98,28 @@ jobs:
 | Entrée | Défaut | Rôle |
 |---|---|---|
 | `platform-ref` | `main` | version de la plateforme, la même que dans `uses:` |
-| `scan-image` | `true` | construire et analyser l'image Docker |
-| `dockerfile` / `docker-context` | `Dockerfile` / `.` | build de l'image |
+| `scan-image` | `true` | construire et analyser les images Docker |
+| `images` | vide | plusieurs images, une par ligne : `Dockerfile [contexte]` (contexte par défaut : dossier du Dockerfile) |
+| `dockerfile` / `docker-context` | `Dockerfile` / `.` | une seule image, si `images` est vide |
 | `upload-sarif` | `true` | publier dans l'onglet Security (gratuit sur un dépôt public) |
 
 Sortie `decision` : `pass`, `warn` ou `fail`.
+
+Plusieurs images, par exemple une API et un front :
+
+```yaml
+    with:
+      platform-ref: main
+      images: |
+        backend/Dockerfile
+        frontend/Dockerfile
+        tools/Dockerfile.worker tools
+```
+
+Les images sont construites et analysées l'une après l'autre dans le job `image`.
+Un Dockerfile listé mais absent fait échouer l'analyse : une faute de frappe ne
+désactive pas le contrôle en silence. Chaque constat indique son Dockerfile
+(résumé, tableau de bord), et l'onglet Security place les alertes sur ce fichier.
 
 ## Politique de sécurité
 
@@ -172,7 +189,7 @@ docs/               architecture et maintenance
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
-.venv/bin/pytest --cov=secgate      # 79 tests, couverture ~97 %
+.venv/bin/pytest --cov=secgate      # 92 tests, couverture ~97 %
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
 
@@ -184,7 +201,8 @@ Le tableau de bord a 27 tests (Vitest), le lint et la vérification des types : 
 [docs/dashboard.md](docs/dashboard.md#qualité).
 
 La CI de la plateforme exécute aussi les tests des règles Semgrep et shellcheck.
-La plateforme s'analyse elle-même avec son propre workflow (`self-scan.yml`).
+La plateforme s'analyse elle-même avec son propre workflow (`self-scan.yml`), y
+compris les images de l'API et du tableau de bord.
 
 Voir [docs/architecture.md](docs/architecture.md) pour les choix techniques et
 [docs/maintenance.md](docs/maintenance.md) pour mettre à jour les versions épinglées,
