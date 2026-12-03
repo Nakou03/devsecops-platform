@@ -95,8 +95,11 @@ def test_merge_sarif_cli(tmp_path, capsys):
     assert main(["merge-sarif", "-o", str(out), str(tmp_path / "bad.sarif")]) == EXIT_ERROR
 
 
-def run_scan_image(src, images):
-    env = os.environ | {"IMAGES": images, "HOME": str(src), "XDG_CACHE_HOME": str(src / "cache")}
+def run_scan_image(src, images=None):
+    env = os.environ | {"HOME": str(src), "XDG_CACHE_HOME": str(src / "cache")}
+    env.pop("IMAGES", None)
+    if images is not None:
+        env["IMAGES"] = images
     return subprocess.run(
         [str(SCAN_SH), "image", str(src), str(src / "reports")],
         env=env,
@@ -121,3 +124,12 @@ def test_scan_sh_rejects_bad_images_before_building(tmp_path, images, message):
     (tmp_path / "Dockerfile").write_text("FROM scratch\n")
     r = run_scan_image(tmp_path, images)
     assert r.returncode == 2 and message in r.stderr
+
+
+@pytest.mark.parametrize("images", [None, "", " \n "])
+def test_scan_sh_without_images_and_without_dockerfile(tmp_path, images):
+    """Usage local (IMAGES non définie) ou entrée vide du workflow : pas d'erreur,
+    l'analyse d'image est sautée quand le dépôt n'a pas de Dockerfile."""
+    r = run_scan_image(tmp_path, images)
+    assert r.returncode == 0, r.stderr
+    assert "ignorée (pas de Dockerfile)" in r.stderr

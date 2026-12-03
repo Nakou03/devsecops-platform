@@ -6,9 +6,8 @@ des images Docker. Les résultats de
 tous les scanners sont **normalisés dans un modèle commun**, puis une **politique
 versionnée** décide si le pipeline passe, avertit ou échoue.
 
-> Projet HUB Epitech. Blocs 1 et 2 : intégration CI/CD et les 5 familles de contrôles.
-> Bloc 3 : API FastAPI + PostgreSQL (historique, comparaison de scans).
-> Bloc 4 : tableau de bord React.
+> Projet HUB Epitech. Pour la soutenance : [scénario de démonstration](docs/demo.md)
+> et [rapport de tests](docs/test-report.md) (détections, faux positifs étudiés, blocages).
 
 ## Fonctionnement
 
@@ -66,8 +65,10 @@ scripts/scan.sh all ../demo-vulnerable-app /tmp/rapports   # analyse, décision,
 ```
 
 Avec `DEVSECOPS_API_URL` définie, `scan.sh all` envoie le résultat à l'API, même
-quand la porte échoue. `secgate upload` envoie un `secgate.json` existant, par
-exemple l'artefact `secgate-result` d'un run GitHub. La documentation interactive
+quand la porte échoue. La CI GitHub ne peut pas joindre une API locale : son
+résultat normalisé (artefact `secgate-result`) s'importe avec
+`scripts/import-run.sh propriétaire/dépôt [id-de-run ...]` (dernier run par défaut).
+La documentation interactive
 est sur http://localhost:8000/docs (activée par `init-env.sh`, désactivée par défaut).
 
 Le tableau de bord est sur http://127.0.0.1:8080, avec un jeton de lecture :
@@ -176,20 +177,21 @@ secgate/            moteur : modèle, parseurs, politique, restitution, envoi, C
 config/             politique par défaut, sévérités Checkov, configuration Gitleaks
 rules/semgrep/      règles Semgrep maison et leurs tests (semgrep --test)
 scripts/scan.sh     lancement des scanners, identique en CI et en local
+scripts/import-run.sh  import d'un run GitHub dans l'API
 backend/            API FastAPI : modèle SQL, migrations Alembic, tests sur PostgreSQL
 frontend/           tableau de bord React (Vite, TypeScript), servi par nginx
 deploy/postgres/    initialisation de la base (rôle de l'API à droits restreints)
 compose.yaml        plateforme complète en local
 tests/              tests pytest sur de vrais rapports de scanners
 .github/workflows/  workflow réutilisable, CI de la plateforme, auto-analyse
-docs/               architecture et maintenance
+docs/               architecture, API, tableau de bord, maintenance, démo, rapport de tests
 ```
 
 ## Qualité
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
-.venv/bin/pytest --cov=secgate      # 92 tests, couverture ~97 %
+.venv/bin/pytest --cov=secgate      # 95 tests, couverture ~97 %
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
 
@@ -203,6 +205,9 @@ Le tableau de bord a 27 tests (Vitest), le lint et la vérification des types : 
 La CI de la plateforme exécute aussi les tests des règles Semgrep et shellcheck.
 La plateforme s'analyse elle-même avec son propre workflow (`self-scan.yml`), y
 compris les images de l'API et du tableau de bord.
+
+Les résultats mesurés sur la démo, les faux positifs étudiés et les cas fail-closed
+sont dans le [rapport de tests](docs/test-report.md).
 
 Voir [docs/architecture.md](docs/architecture.md) pour les choix techniques et
 [docs/maintenance.md](docs/maintenance.md) pour mettre à jour les versions épinglées,
