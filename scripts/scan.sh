@@ -50,6 +50,9 @@ mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 TRIVY_CACHE_DIR="${TRIVY_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/devsecops/trivy}"
 mkdir -p "$TRIVY_CACHE_DIR"
+# Non définie ou vide (entrée du workflow non renseignée) : une seule image.
+IMAGES="${IMAGES:-}"
+[[ -n "${IMAGES//[[:space:]]/}" ]] || IMAGES=""
 
 # Les conteneurs tournent avec l'utilisateur courant : rapports non possédés par
 # root, et Git ne refuse pas le dépôt monté (« dubious ownership »).
@@ -117,7 +120,7 @@ check_relative() {
 
 # Une ligne « Dockerfile contexte » par image.
 image_list() {
-  if [[ -n "${IMAGES//[[:space:]]/}" ]]; then
+  if [[ -n "$IMAGES" ]]; then
     printf '%s\n' "$IMAGES"
   else
     printf '%s %s\n' "${IMAGE_DOCKERFILE:-Dockerfile}" "${IMAGE_CONTEXT:-.}"
@@ -167,7 +170,7 @@ run_image() {
     return 0
   fi
   local explicit=false
-  [[ -n "${IMAGES//[[:space:]]/}" ]] && explicit=true
+  [[ -n "$IMAGES" ]] && explicit=true
   local dockerfile context rest slug seen=" " sarifs=()
   while read -r dockerfile context rest; do
     [[ -z "$dockerfile" || "$dockerfile" == \#* ]] && continue

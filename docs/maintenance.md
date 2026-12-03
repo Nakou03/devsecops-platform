@@ -100,6 +100,7 @@ l'épinglage par SHA.
 | API : `401 jeton invalide` | jeton révoqué, mal copié, ou d'une autre instance (`list-tokens`) |
 | API : `403` à l'envoi | jeton `read` utilisé pour envoyer : créer un jeton `ingest` |
 | `migrate` échoue au démarrage | `.env` modifié après la création du volume : les mots de passe ne correspondent plus |
+| Deuxième copie de la plateforme : `migrate` échoue, ou la première copie est modifiée | le nom de projet Compose est fixé (`devsecops`) : deux copies partagent conteneurs et volume. Arrêter la première (ports 8000 et 8080), puis lancer la seconde avec `docker compose -p devsecops-test up -d` |
 | Tableau de bord : retour à la connexion | jeton révoqué ou base réinitialisée : en créer un nouveau (`--scope read`) |
 | Tableau de bord : `502 Bad Gateway` | l'API ne répond pas : `docker compose ps`, `docker compose logs api` |
 | `npm install` : `No matching version` | la version demandée a moins de 14 jours (`min-release-age`) |
