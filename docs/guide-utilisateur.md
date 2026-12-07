@@ -95,6 +95,8 @@ Les résultats apparaissent à trois endroits :
   annotés directement sur les lignes de code concernées.
 - **Onglet Security** → **Code scanning** (dépôts publics) : la liste de toutes les
   alertes.
+- **Artefact `sbom`** (page du run, en bas) : l'inventaire CycloneDX de chaque
+  image, c'est-à-dire la liste de tous les paquets qu'elle contient.
 
 Pour corriger, suivez ce qui est indiqué pour chaque problème. Par exemple :
 mettre à jour la dépendance, retirer le secret ou corriger la ligne. Ensuite, poussez à

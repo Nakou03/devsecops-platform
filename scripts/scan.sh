@@ -8,7 +8,8 @@
 #   sca       Trivy sur les dépendances du dépôt
 #   secrets   Gitleaks sur l'historique Git (ou le dossier s'il n'est pas un dépôt)
 #   iac       Checkov (Terraform, Kubernetes, Helm, Dockerfile, CloudFormation, workflows)
-#   image     construit chaque image Docker puis l'analyse avec Trivy
+#   image     construit chaque image Docker, l'analyse avec Trivy et produit son
+#             SBOM CycloneDX (sbom-<image>.cdx.json : inventaire des composants)
 #   evaluate  normalise les rapports présents et applique la politique (secgate)
 #   upload    envoie secgate.json à l'API (DEVSECOPS_API_URL, SECGATE_API_TOKEN)
 #   all       tout ce qui précède, dans l'ordre (upload seulement si DEVSECOPS_API_URL est définie)
@@ -136,14 +137,18 @@ scan_one_image() {
   log "Image : Trivy ($dockerfile)"
   trivy "$TRIVY_IMAGE" image --cache-dir /cache --input "/reports/$report.tar" --scanners vuln \
     --quiet --format json --output "/reports/$report.json"
+  log "Image : SBOM CycloneDX ($dockerfile)"
+  trivy "$TRIVY_IMAGE" image --cache-dir /cache --input "/reports/$report.tar" \
+    --quiet --format cyclonedx --output "/reports/sbom-$slug.cdx.json"
   rm -f "$OUT/$report.tar"
   trivy "$TRIVY_IMAGE" convert --format sarif --output "/reports/$report.sarif" "/reports/$report.json"
   # Trivy ne connaît que l'archive analysée. On note le Dockerfile d'origine dans
   # le rapport JSON (empreintes, affichage) et on le donne comme emplacement des
-  # alertes SARIF : l'onglet Security pointe vers un vrai fichier du dépôt.
-  python3 - "$OUT/$report" "$dockerfile" "$context" <<'PY'
+  # alertes SARIF : l'onglet Security pointe vers un vrai fichier du dépôt. Le SBOM
+  # nomme aussi l'image par son Dockerfile plutôt que par l'archive temporaire.
+  python3 - "$OUT/$report" "$dockerfile" "$context" "$OUT/sbom-$slug.cdx.json" <<'PY'
 import json, sys
-base, dockerfile, context = sys.argv[1:]
+base, dockerfile, context, sbom = sys.argv[1:]
 archive = "/reports/" + base.rsplit("/", 1)[-1] + ".tar"
 def rewrite(path, change):
     with open(path, encoding="utf-8") as fh:
@@ -160,11 +165,16 @@ def relocate(sarif):
                     loc["message"]["text"] = loc["message"]["text"].replace(archive, dockerfile)
 rewrite(base + ".json", lambda d: d.update({"x-devsecops": {"dockerfile": dockerfile, "context": context}}))
 rewrite(base + ".sarif", relocate)
+def name_sbom(doc):
+    component = doc.setdefault("metadata", {}).setdefault("component", {})
+    component["name"] = dockerfile
+    component.setdefault("properties", []).append({"name": "devsecops:context", "value": context})
+rewrite(sbom, name_sbom)
 PY
 }
 
 run_image() {
-  rm -f "$OUT"/trivy-image*.json "$OUT"/trivy-image*.sarif
+  rm -f "$OUT"/trivy-image*.json "$OUT"/trivy-image*.sarif "$OUT"/sbom-*.cdx.json
   if [[ "${SCAN_IMAGE:-auto}" == false ]]; then
     log "Image : ignorée (SCAN_IMAGE=false)"
     return 0
