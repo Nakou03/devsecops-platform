@@ -34,6 +34,9 @@ flowchart LR
   CVE, CWE, empreinte), applique la politique et les exceptions, puis rend la décision.
 - Le pipeline affiche un résumé, annote le code en ligne et conserve le résultat
   normalisé (`secgate.json`).
+- Chaque image analysée a aussi son **SBOM CycloneDX** (artefact `sbom`) :
+  l'inventaire de ses composants, pour savoir en quelques secondes si une image
+  est touchée par une nouvelle CVE.
 - L'**API** enregistre chaque `secgate.json` et compare les scans par empreinte :
   constats **nouveaux**, **corrigés** et **persistants**, ancienneté de chaque
   constat, évolution par branche. Voir [docs/api.md](docs/api.md).

@@ -123,6 +123,17 @@ jobs:
           # quand le dépôt n'a pas de Dockerfile.
           if-no-files-found: ${{ matrix.scanner == 'image' && 'ignore' || 'error' }}
 
+      - name: Publier les SBOM
+        # Inventaire CycloneDX de chaque image : ce qu'elle contient, pour
+        # retrouver vite une image touchée par une future CVE.
+        if: matrix.scanner == 'image' && inputs.scan-image
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: reports/sbom-*.cdx.json
+          retention-days: 30
+          if-no-files-found: ignore
+
   gate:
     name: décision
     needs: scan
