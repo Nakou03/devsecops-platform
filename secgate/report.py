@@ -7,6 +7,7 @@ from collections import Counter
 from typing import Any
 
 from . import __version__
+from .grouping import Group, group_results, primaries
 from .models import Severity
 from .policy import Action, Decision, Evaluation, FindingResult
 
@@ -25,8 +26,17 @@ def _location(f) -> str:
 
 
 def to_json(ev: Evaluation, context: dict[str, Any]) -> dict[str, Any]:
+    groups = group_results(ev.results)
+
     def item(r: FindingResult) -> dict[str, Any]:
         d = r.finding.to_dict()
+        g = groups.get(r.finding.fingerprint)
+        if g is not None:
+            # Dans `extra` : le contrat du rapport (schema_version 1) ne change pas.
+            if g.primary == r.finding.fingerprint:
+                d["extra"] = {**d["extra"], "also_reported_by": list(g.others)}
+            else:
+                d["extra"] = {**d["extra"], "duplicate_of": g.primary}
         d["action"] = r.action.name.lower()
         d["matched_rules"] = r.matched_rules
         d["exception"] = (
@@ -52,6 +62,7 @@ def to_json(ev: Evaluation, context: dict[str, Any]) -> dict[str, Any]:
             "blocking": len(ev.by_action(Action.BLOCK)),
             "warning": len(ev.by_action(Action.WARN)),
             "accepted": len(ev.accepted),
+            "distinct": len(primaries(ev.results, groups)),
             "by_severity": dict(Counter(r.finding.severity.name for r in ev.results)),
             "by_tool": dict(Counter(r.finding.tool for r in ev.results)),
         },
@@ -61,8 +72,19 @@ def to_json(ev: Evaluation, context: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _table(results: list[FindingResult], limit: int) -> list[str]:
+def _rule_cell(r: FindingResult, groups: dict[str, Group]) -> str:
+    f = r.finding
+    title = f.title.replace("|", "\\|")[:80]
+    cell = f"`{f.rule_id}`<br>{title}"
+    g = groups.get(f.fingerprint)
+    if g is not None and g.others:
+        cell += f"<br>+ {len(g.others)} autre(s) règle(s) au même endroit"
+    return cell
+
+
+def _table(results: list[FindingResult], limit: int, groups: dict[str, Group]) -> list[str]:
     # Les plus graves d'abord ; à sévérité égale, ceux qu'on peut corriger tout de suite.
+    results = primaries(results, groups)
     rows = sorted(results, key=lambda r: (-r.finding.severity, not r.finding.fix_available))
     lines = [
         "| Sévérité | Outil | Règle | Emplacement | Règle de politique |",
@@ -70,9 +92,8 @@ def _table(results: list[FindingResult], limit: int) -> list[str]:
     ]
     for r in rows[:limit]:
         f = r.finding
-        title = f.title.replace("|", "\\|")[:80]
         lines.append(
-            f"| {f.severity.name} | {f.tool} | `{f.rule_id}`<br>{title} "
+            f"| {f.severity.name} | {f.tool} | {_rule_cell(r, groups)} "
             f"| `{_location(f)}` | {', '.join(r.matched_rules)} |"
         )
     if len(rows) > limit:
@@ -91,18 +112,26 @@ def to_markdown(ev: Evaluation, limit: int = 25) -> str:
     if not tools:
         out.append("| (aucun constat) |" + " |" * len(SEVERITIES))
 
+    groups = group_results(ev.results)
     blocking, warning = ev.by_action(Action.BLOCK), ev.by_action(Action.WARN)
     out += [
         "",
         f"**{len(blocking)}** bloquant(s), **{len(warning)}** avertissement(s), "
         f"**{len(ev.accepted)}** accepté(s) par exception, sur {len(ev.results)} constat(s).",
     ]
+    distinct = len(primaries(ev.results, groups))
+    if distinct < len(ev.results):
+        out += [
+            "",
+            f"Plusieurs règles Semgrep signalent parfois le même endroit : les tableaux "
+            f"les regroupent ({distinct} emplacement(s) distinct(s)).",
+        ]
 
     if blocking:
-        out += ["", "### Constats bloquants", ""] + _table(blocking, limit)
+        out += ["", "### Constats bloquants", ""] + _table(blocking, limit, groups)
     if warning:
         out += ["", "<details><summary>Avertissements</summary>", ""]
-        out += _table(warning, limit) + ["", "</details>"]
+        out += _table(warning, limit, groups) + ["", "</details>"]
     if ev.accepted:
         out += ["", "### Exceptions appliquées", ""]
         out += [
@@ -128,9 +157,10 @@ def github_annotations(ev: Evaluation, per_level: int = 10) -> list[str]:
     erreur. GitHub n'affiche que 10 annotations par niveau et par étape : on
     garde les plus graves, le résumé contient la liste complète.
     """
+    groups = group_results(ev.results)
     lines = []
     for action, level in ((Action.BLOCK, "error"), (Action.WARN, "warning")):
-        located = [r for r in ev.by_action(action) if r.finding.file]
+        located = [r for r in primaries(ev.by_action(action), groups) if r.finding.file]
         located.sort(key=lambda r: -r.finding.severity)
         for r in located[:per_level]:
             f = r.finding
@@ -140,5 +170,7 @@ def github_annotations(ev: Evaluation, per_level: int = 10) -> list[str]:
             title = _escape(f"{f.tool}: {f.rule_id}").replace(",", "%2C").replace(":", "%3A")
             props.append(f"title={title}")
             msg = f"[{f.severity.name}] {f.title} ({_location(f)})"
+            if (g := groups.get(f.fingerprint)) is not None and g.others:
+                msg += f" ; aussi signalé par : {', '.join(g.others)}"
             lines.append(f"::{level} {','.join(props)}::{_escape(msg)}")
     return lines

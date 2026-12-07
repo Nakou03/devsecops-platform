@@ -107,9 +107,13 @@ garantissent l'intégrité : unicité, valeurs autorisées, clés étrangères.
 
 - Le ruleset Semgrep `p/default` est téléchargé à chaque analyse : il peut évoluer
   entre deux exécutions. Les règles maison, elles, sont versionnées.
-- Plusieurs règles Semgrep peuvent signaler le même problème, par exemple 5 règles
-  sur une injection SQL. Le regroupement par emplacement et CWE est prévu dans le
-  backend.
+- Plusieurs règles Semgrep signalent souvent le même problème, par exemple 4 règles
+  sur une injection SQL. secgate les regroupe par ligne : le résumé, les annotations
+  et le tableau de bord n'affichent qu'un constat, avec la liste des autres règles.
+  Chaque règle reste un constat à part entière pour la politique, les exceptions et
+  l'historique, et seuls des constats de même décision sont regroupés : un constat
+  bloquant n'est jamais masqué. Deux problèmes différents sur une même ligne sont
+  aussi regroupés : la liste des règles les montre tous les deux.
 - La base de vulnérabilités Trivy est téléchargée à chaque job en CI (pas de cache).
 - Les outils automatisés ont des faux positifs et des faux négatifs : la plateforme
   aide à décider, elle ne garantit pas l'absence de vulnérabilités.

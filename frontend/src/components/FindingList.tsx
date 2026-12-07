@@ -9,6 +9,12 @@ function imageOf(f: Finding): string | null {
   return typeof image === "string" && image !== "" ? image : null;
 }
 
+/** Autres règles Semgrep qui signalent le même endroit (constat principal d'un groupe). */
+function alsoReportedBy(f: Finding): string[] {
+  const rules = f.extra["also_reported_by"];
+  return Array.isArray(rules) ? rules.filter((r): r is string => typeof r === "string") : [];
+}
+
 function location(f: Finding): string | null {
   if (f.package) {
     const fix = f.fixed_version ? ` → ${f.fixed_version}` : " (pas de correctif)";
@@ -36,6 +42,20 @@ function Details({ f }: { f: Finding }) {
       <dd>
         <code>{f.rule_id}</code>
       </dd>
+      {alsoReportedBy(f).length > 0 && (
+        <>
+          <dt>Aussi signalé par</dt>
+          <dd>
+            <ul className="refs">
+              {alsoReportedBy(f).map((r) => (
+                <li key={r}>
+                  <code>{r}</code>
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </>
+      )}
       {f.cve && (
         <>
           <dt>CVE</dt>
@@ -105,6 +125,7 @@ function Details({ f }: { f: Finding }) {
 function Row({ f, showStatus }: { f: Finding; showStatus: boolean }) {
   const [open, setOpen] = useState(false);
   const where = location(f);
+  const others = alsoReportedBy(f).length;
   return (
     <li className={`finding action-row-${f.action}`}>
       <button type="button" className="finding-head" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -117,6 +138,11 @@ function Row({ f, showStatus }: { f: Finding; showStatus: boolean }) {
           {showStatus && f.status === "new" && <span className="badge new">Nouveau</span>}
           <ActionBadge action={f.action} />
           <span className="muted small">{f.tool}</span>
+          {others > 0 && (
+            <span className="muted small" title="Autres règles qui signalent la même ligne">
+              +{others} {others > 1 ? "règles" : "règle"}
+            </span>
+          )}
           {f.first_seen_at && (
             <span className="muted small" title="Première détection">
               {formatAge(f.first_seen_at)}

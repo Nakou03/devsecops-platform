@@ -152,3 +152,24 @@ def test_pr_scanned_just_before_main(client, ingest_token, read_token, secgate_r
     s = client.get(f"/api/v1/scans/{pr_id}", headers=auth(read_token)).json()
     assert s["base_scan_id"] == main_id
     assert s["fixed_count"] == len(findings) - 5
+
+
+def test_grouped_hides_semgrep_duplicates(client, ingest_token, read_token, secgate_report):
+    """Une ligne signalée par plusieurs règles Semgrep n'apparaît qu'une fois."""
+    scan_id = post(client, ingest_token, secgate_report).json()["scan_id"]
+    h = auth(read_token)
+    url = f"/api/v1/scans/{scan_id}/findings"
+    every = client.get(url, params={"limit": 500}, headers=h).json()
+    grouped = client.get(url, params={"limit": 500, "grouped": "true"}, headers=h).json()
+
+    duplicates = [f for f in every["items"] if "duplicate_of" in f["extra"]]
+    assert duplicates, "le rapport de test contient des doublons Semgrep"
+    assert every["total"] == len(secgate_report["findings"])
+    assert grouped["total"] == secgate_report["summary"]["distinct"] == every["total"] - len(duplicates)
+    shown = {f["fingerprint"] for f in grouped["items"]}
+    assert all(d["extra"]["duplicate_of"] in shown for d in duplicates)
+    assert all("duplicate_of" not in f["extra"] for f in grouped["items"])
+
+    # Avec un filtre de statut, rien n'est masqué.
+    new = client.get(url, params={"status": "new", "grouped": "true", "limit": 500}, headers=h).json()
+    assert new["total"] == every["total"]

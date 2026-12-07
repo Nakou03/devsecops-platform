@@ -193,15 +193,15 @@ docs/               architecture, API, tableau de bord, maintenance, démo, rapp
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
-.venv/bin/pytest --cov=secgate      # 95 tests, couverture ~97 %
+.venv/bin/pytest --cov=secgate      # 102 tests, couverture ~97 %
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
 
-L'API se teste sur un vrai PostgreSQL (voir `backend/tests/conftest.py`) : 45 tests,
+L'API se teste sur un vrai PostgreSQL (voir `backend/tests/conftest.py`) : 46 tests,
 couverture ~98 %. Ils utilisent le vrai secgate pour produire les rapports : si le
 format de sortie change sans que l'API suive, les tests échouent.
 
-Le tableau de bord a 27 tests (Vitest), le lint et la vérification des types : voir
+Le tableau de bord a 28 tests (Vitest), le lint et la vérification des types : voir
 [docs/dashboard.md](docs/dashboard.md#qualité).
 
 La CI de la plateforme exécute aussi les tests des règles Semgrep et shellcheck.
