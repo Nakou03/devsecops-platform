@@ -10,7 +10,7 @@ comment il évolue, et ce qu'une PR corrige ou introduit.
 | Projets (`/`) | un projet par carte : décision du dernier scan, bloquants, avertissements |
 | Projet (`/projects/:id?ref=`) | évolution des bloquants et avertissements, historique des scans, choix de la branche ou PR |
 | Scan (`/scans/:id`) | synthèse, nouveaux et corrigés par rapport à la référence, répartition par gravité et par outil, exceptions expirées ou inutilisées |
-| Constats | filtres (statut, gravité, décision, catégorie, outil), pagination, détail d'un constat (CVE, CWE, correctif, première détection, références) |
+| Constats | filtres (statut, gravité, décision, catégorie, outil), règles Semgrep regroupées par ligne (ou toutes affichées), pagination, détail d'un constat (CVE, CWE, correctif, première détection, références) |
 | Comparaison (`?tab=diff`) | corrigés et nouveaux côte à côte |
 
 Les filtres sont dans l'URL : un lien copié montre la même vue.
@@ -69,7 +69,7 @@ correctif de sécurité récent passe avant le délai.
 ```bash
 cd frontend
 npm run lint && npm run typecheck
-npm run coverage        # 27 tests (Vitest + Testing Library), ~96 % des lignes
+npm run coverage        # 28 tests (Vitest + Testing Library), ~96 % des lignes
 ```
 
 Les tests rendent l'application complète (routeur compris) avec une API simulée.

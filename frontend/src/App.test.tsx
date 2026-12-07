@@ -138,6 +138,27 @@ describe("pages", () => {
     expect(screen.getByText("javascript:alert(1)").tagName).toBe("LI");
   });
 
+  test("règles Semgrep regroupées par ligne, ou toutes affichées", async () => {
+    const grouped = finding({
+      fingerprint: "d".repeat(32),
+      title: "Injection SQL",
+      tool: "semgrep",
+      extra: { also_reported_by: ["regle-a", "regle-b"] },
+    });
+    const { calls } = api({ "/scans/2/findings": findingPage([grouped]) });
+    renderAt("/scans/2");
+    const row = await screen.findByRole("button", { name: /Injection SQL/ });
+    expect(row).toHaveTextContent("+2 règles");
+    expect(calls.at(-1)?.searchParams.get("grouped")).toBe("true");
+
+    await userEvent.click(row);
+    expect(screen.getByText("Aussi signalé par")).toBeInTheDocument();
+    expect(screen.getByText("regle-b")).toBeInTheDocument();
+
+    await userEvent.selectOptions(screen.getByLabelText("Règles Semgrep"), "all");
+    await waitFor(() => expect(calls.at(-1)?.searchParams.has("grouped")).toBe(false));
+  });
+
   test("pagination", async () => {
     const { calls } = api({
       "/scans/2/findings": (u: URL) => ({

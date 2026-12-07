@@ -17,7 +17,7 @@ import { CATEGORY_LABEL, formatDate, plural, refLabel, safeUrl, SEVERITY_LABEL, 
 import { useApi } from "../useApi";
 
 const PAGE_SIZE = 50;
-const FILTERS = ["status", "min_severity", "tool", "category", "action"] as const;
+const FILTERS = ["status", "min_severity", "tool", "category", "action", "duplicates"] as const;
 
 export function ScanPage() {
   const scanId = Number(useParams().scanId);
@@ -193,8 +193,11 @@ function FindingsView({
 }) {
   const offset = Math.max(0, Number(params.get("offset")) || 0);
   const filters = Object.fromEntries(FILTERS.map((k) => [k, params.get(k)]));
+  const { duplicates, ...apiFilters } = filters;
   const page = useApi<FindingPage>(`/scans/${scan.id}/findings`, {
-    ...filters,
+    ...apiFilters,
+    // Une ligne signalée par plusieurs règles Semgrep n'est affichée qu'une fois.
+    grouped: duplicates === "all" ? null : "true",
     base: params.get("base"),
     limit: PAGE_SIZE,
     offset,
@@ -253,6 +256,13 @@ function FindingsView({
                 {TOOL_LABEL[t] ?? t}
               </option>
             ))}
+          </select>
+        </label>
+        <label>
+          Règles Semgrep
+          <select value={filters.duplicates ?? ""} onChange={set("duplicates")} disabled={!!filters.status}>
+            <option value="">Regroupées par ligne</option>
+            <option value="all">Toutes les règles</option>
           </select>
         </label>
         {active && (

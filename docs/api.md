@@ -52,7 +52,7 @@ Un jeton absent, inconnu ou révoqué donne la même réponse (401).
 | GET | `/api/v1/projects/{id}/scans?ref=` | historique des scans, récent d'abord |
 | GET | `/api/v1/projects/{id}/trend?ref=` | évolution des compteurs (branche par défaut si `ref` absent) |
 | GET | `/api/v1/scans/{id}?base=` | détail d'un scan, nombre de nouveaux et corrigés |
-| GET | `/api/v1/scans/{id}/findings` | constats ; filtres `status` (new, persistent), `min_severity`, `tool`, `category`, `action` ; pagination `limit`, `offset` |
+| GET | `/api/v1/scans/{id}/findings` | constats ; filtres `status` (new, persistent), `min_severity`, `tool`, `category`, `action` ; `grouped=true` masque les doublons Semgrep (sans effet avec `status`) ; pagination `limit`, `offset` |
 | GET | `/api/v1/scans/{id}/diff?base=` | listes des nouveaux et des corrigés, nombre de persistants |
 | GET | `/healthz` | état de l'API et de la base |
 

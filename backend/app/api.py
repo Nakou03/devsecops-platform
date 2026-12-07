@@ -280,10 +280,17 @@ def list_findings(
     tool: Annotated[str | None, Query(max_length=30)] = None,
     category: CategoryName | None = None,
     action: Literal["none", "warn", "block"] | None = None,
+    grouped: bool = False,
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
     offset: Annotated[int, Query(ge=0)] = 0,
 ):
-    """Constats d'un scan, les plus graves d'abord ; `status` filtre par rapport à la référence."""
+    """Constats d'un scan, les plus graves d'abord ; `status` filtre par rapport à la référence.
+
+    `grouped` masque les constats Semgrep déjà signalés par une autre règle au même
+    endroit (`extra.duplicate_of`) : le constat principal les liste dans
+    `extra.also_reported_by`. Il est ignoré avec `status`, pour ne jamais masquer un
+    constat nouveau derrière un constat déjà présent.
+    """
     scan = _get_scan(session, scan_id)
     base_scan = _get_base(session, scan, base)
     if status_ == "new":
@@ -295,6 +302,8 @@ def list_findings(
     else:
         q = select(Finding).where(Finding.scan_id == scan.id)
     q = _filtered(q, min_severity, tool, category, action)
+    if grouped and status_ is None:
+        q = q.where(~Finding.extra.has_key("duplicate_of"))
     total = services.count(session, q)
 
     order = (Finding.severity.desc(), Finding.fixed_version.is_(None), Finding.tool, Finding.id)
