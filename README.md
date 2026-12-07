@@ -6,6 +6,8 @@ des images Docker. Les résultats de
 tous les scanners sont **normalisés dans un modèle commun**, puis une **politique
 versionnée** décide si le pipeline passe, avertit ou échoue.
 
+> **Pour utiliser la plateforme sur vos dépôts : [guide d'utilisation](docs/guide-utilisateur.md).**
+>
 > Projet HUB Epitech. Pour la soutenance : [scénario de démonstration](docs/demo.md)
 > et [rapport de tests](docs/test-report.md) (détections, faux positifs étudiés, blocages).
 
