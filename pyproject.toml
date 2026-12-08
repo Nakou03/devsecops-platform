@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "secgate"
-version = "0.1.0"
+version = "1.0.0"
 description = "Normalisation des rapports de scanners de sécurité et porte de décision CI"
 requires-python = ">=3.11"
 dependencies = []  # volontairement aucune : surface de chaîne d'approvisionnement minimale
