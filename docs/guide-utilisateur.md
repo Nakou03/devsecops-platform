@@ -49,14 +49,19 @@ sont gratuites et illimitées pour un dépôt public.
    permissions: {}
    jobs:
      devsecops:
-       uses: Nakou03/devsecops-platform/.github/workflows/security-scan.yml@main
+       uses: Nakou03/devsecops-platform/.github/workflows/security-scan.yml@v1.0.0
        permissions:
          contents: read
          security-events: write
          actions: read
        with:
-         platform-ref: main
+         platform-ref: v1.0.0
    ```
+
+   `v1.0.0` fixe la version de la plateforme : votre contrôle ne change pas
+   tant que vous ne changez pas ce numéro. Gardez le même numéro dans `uses:`
+   et dans `platform-ref`. Les versions sont listées dans les
+   [releases](https://github.com/Nakou03/devsecops-platform/releases).
 
 2. Faites un commit et un push.
 3. Ouvrez l'onglet **Actions** du dépôt : le workflow `security` démarre. Il dure

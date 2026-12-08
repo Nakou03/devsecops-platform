@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "devsecops-api"
-version = "0.1.0"
+version = "1.0.0"
 description = "API de la plateforme DevSecOps : historique des scans et comparaison par empreinte"
 requires-python = ">=3.13"
 # Versions exactes, publiées depuis au moins deux semaines. L'image Docker installe

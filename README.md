@@ -92,18 +92,18 @@ on:
 permissions: {}
 jobs:
   devsecops:
-    uses: Nakou03/devsecops-platform/.github/workflows/security-scan.yml@main
+    uses: Nakou03/devsecops-platform/.github/workflows/security-scan.yml@v1.0.0
     permissions:
       contents: read
       security-events: write
       actions: read
     with:
-      platform-ref: main
+      platform-ref: v1.0.0
 ```
 
 | Entrée | Défaut | Rôle |
 |---|---|---|
-| `platform-ref` | `main` | version de la plateforme, la même que dans `uses:` |
+| `platform-ref` | `main` | version de la plateforme, la même que dans `uses:` (un tag comme `v1.0.0` de préférence) |
 | `scan-image` | `true` | construire et analyser les images Docker |
 | `images` | vide | plusieurs images, une par ligne : `Dockerfile [contexte]` (contexte par défaut : dossier du Dockerfile) |
 | `dockerfile` / `docker-context` | `Dockerfile` / `.` | une seule image, si `images` est vide |
@@ -115,7 +115,7 @@ Plusieurs images, par exemple une API et un front :
 
 ```yaml
     with:
-      platform-ref: main
+      platform-ref: v1.0.0
       images: |
         backend/Dockerfile
         frontend/Dockerfile
