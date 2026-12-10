@@ -62,6 +62,8 @@ sont gratuites et illimitées pour un dépôt public.
    tant que vous ne changez pas ce numéro. Gardez le même numéro dans `uses:`
    et dans `platform-ref`. Les versions sont listées dans les
    [releases](https://github.com/Nakou03/devsecops-platform/releases).
+   Pour un usage réel, épinglez plutôt par SHA : voir
+   [Usage en production](#usage-en-production).
 
 2. Faites un commit et un push.
 3. Ouvrez l'onglet **Actions** du dépôt : le workflow `security` démarre. Il dure
@@ -233,6 +235,64 @@ Pour envoyer aussi le résultat au tableau de bord, définissez ces variables av
 | `import-run.sh` : « pas d'artefact » | Le run a été annulé ou a plus de 30 jours (durée de conservation du résultat). Prenez un run plus récent. |
 | Le tableau de bord demande à nouveau le jeton | Le jeton a été révoqué, ou l'onglet a été fermé : le jeton n'est gardé que pendant la session. |
 | `docker compose up` échoue sur les mots de passe | Lancez `scripts/init-env.sh` avant la première fois. |
+
+## Usage en production
+
+Pour un usage réel, sur des dépôts qui comptent, quatre points en plus.
+
+### Épingler la plateforme par SHA
+
+Un tag comme `v1.0.0` peut être déplacé. Si le compte qui publie la plateforme
+était compromis, le tag pourrait pointer vers du code malveillant, qui
+s'exécuterait dans tous les dépôts qui l'utilisent. C'est ce qui est arrivé à
+`trivy-action` en mars 2026. Un SHA de commit, lui, ne peut pas changer :
+
+```yaml
+    uses: Nakou03/devsecops-platform/.github/workflows/security-scan.yml@92c733345b8ce4b71620a9218df1c1b5a843351a # v1.0.0
+    ...
+    with:
+      platform-ref: 92c733345b8ce4b71620a9218df1c1b5a843351a
+```
+
+Le SHA d'une version s'obtient avec `git rev-list -n1 v1.0.0`, ou sur la page
+de la release. Gardez le même SHA aux deux endroits, et le commentaire `# v1.0.0`
+pour savoir de quelle version il s'agit. Pour changer de version, relisez les
+changements, puis remplacez les deux SHA.
+
+### Héberger la plateforme dans une organisation
+
+Pour une école ou une entreprise, forkez la plateforme (ou faites-la transférer)
+dans votre organisation GitHub, avec plusieurs mainteneurs. Les dépôts utilisent
+alors `votre-organisation/devsecops-platform` dans `uses:`. Vous ne dépendez plus
+du compte d'une seule personne, et vous décidez vous-même quand adopter une
+nouvelle version.
+
+### Premier scan d'un dépôt existant : les anciens secrets
+
+Gitleaks analyse **tout l'historique Git**. Un secret commité il y a longtemps,
+même supprimé depuis, bloque donc dès le premier scan de `main`. C'est voulu :
+le secret est toujours lisible dans l'historique. Pour chacun :
+
+1. vérifiez s'il s'agit d'un vrai secret ou d'une valeur de test ;
+2. si c'est un vrai secret, **révoquez-le** chez le service concerné ;
+3. déclarez une exception par `fingerprint`, avec la justification (« révoqué le
+   … » ou « valeur de test »).
+
+Évitez une exception par `rule_id` pour un secret : elle couvrirait aussi les
+futurs vrais secrets de la même règle.
+
+### Entretien régulier
+
+- **Exceptions :** elles expirent au plus tard après 90 jours. Revoyez-les avant
+  l'échéance, sinon le pipeline bloque à nouveau.
+- **Versions :** la base de CVE de Trivy et les règles Semgrep `p/default` sont
+  téléchargées à chaque scan. En revanche, les scanners eux-mêmes sont épinglés
+  dans la plateforme : les nouvelles règles de Checkov et de Gitleaks n'arrivent
+  qu'avec une nouvelle version de la plateforme. Suivez les
+  [releases](https://github.com/Nakou03/devsecops-platform/releases).
+- **Tableau de bord :** il est prévu pour un usage local. Pour une équipe, il faut
+  l'héberger sur un serveur en HTTPS, derrière une authentification. Les jetons
+  d'accès ne remplacent pas des comptes utilisateurs.
 
 ## Limites
 
