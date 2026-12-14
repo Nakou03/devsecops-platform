@@ -267,11 +267,23 @@ alors `votre-organisation/devsecops-platform` dans `uses:`. Vous ne dépendez pl
 du compte d'une seule personne, et vous décidez vous-même quand adopter une
 nouvelle version.
 
-### Premier scan d'un dépôt existant : les anciens secrets
+### Dépôt existant : les anciens secrets
 
-Gitleaks analyse **tout l'historique Git**. Un secret commité il y a longtemps,
-même supprimé depuis, bloque donc dès le premier scan de `main`. C'est voulu :
-le secret est toujours lisible dans l'historique. Pour chacun :
+Selon l'événement, Gitleaks n'analyse pas la même partie de l'historique Git :
+
+| Événement | Commits analysés |
+|---|---|
+| Push | seulement les commits poussés |
+| Pull request | seulement les commits de la PR |
+| Déclenchement manuel (Run workflow), nouvelle branche, push forcé | **tout l'historique** |
+| `scripts/scan.sh` en local | **tout l'historique** |
+
+Un secret commité il y a longtemps, même supprimé depuis, ne bloque donc pas les
+push et les PR habituels. Il apparaît en revanche dès qu'un scan lit tout
+l'historique, par exemple au premier déclenchement manuel. C'est voulu : le
+secret est toujours lisible dans l'historique. Pour faire le point sur un dépôt
+existant, lancez une fois le workflow à la main (onglet **Actions** →
+**security** → **Run workflow**). Pour chaque secret trouvé :
 
 1. vérifiez s'il s'agit d'un vrai secret ou d'une valeur de test ;
 2. si c'est un vrai secret, **révoquez-le** chez le service concerné ;
